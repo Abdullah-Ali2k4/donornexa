@@ -1,6 +1,10 @@
 # Claude Code (local only)
 CLAUDE.md
 .claude/
+create-issues.sh
+
+# Secrets
+.env
 
 # Maven build output
 target/
@@ -9,11 +13,3 @@ target/
 .idea/
 *.iml
 .vscode/
-create-issues.sh
-target/
-.idea/
-*.iml
-.env
-CLAUDE.md
-.claude/
-create-issues.sh
