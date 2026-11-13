@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="760" height="520" fill="#ffffff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+  <text x="24" y="34" font-size="17" font-weight="bold" fill="#222">DonorNexa architecture: one Spring Boot app, three layers, one database</text>
+  <g fill="none" stroke="#555" stroke-width="1.4">
+    <rect x="234" y="56" width="292" height="44" rx="8"/>
+    <rect x="40" y="124" width="680" height="300" rx="10" stroke-dasharray="5 5"/>
+    <rect x="64" y="160" width="190" height="52" rx="8"/>
+    <rect x="290" y="160" width="406" height="52" rx="8" fill="#f1f1ee"/>
+    <rect x="290" y="232" width="406" height="44" rx="8"/>
+    <rect x="290" y="296" width="406" height="44" rx="8" fill="#e8f0fb" stroke="#2f6fd6" stroke-width="2"/>
+    <rect x="290" y="360" width="406" height="44" rx="8"/>
+    <rect x="64" y="296" width="190" height="44" rx="8"/>
+    <rect x="234" y="448" width="292" height="48" rx="8"/>
+    <path d="M330 100 V160" marker-end="url(#a)"/>
+    <path d="M300 100 C300 130 160 130 160 160" marker-end="url(#a)"/>
+    <path d="M493 212 V232" marker-end="url(#a)"/>
+    <path d="M493 276 V296" marker-end="url(#a)"/>
+    <path d="M493 340 V360" marker-end="url(#a)"/>
+    <path d="M254 318 H290" marker-end="url(#a)"/>
+    <path d="M380 404 V448" marker-end="url(#a)"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="380" y="83">Browser (guest, donor, hospital, admin)</text>
+    <text x="64" y="414" text-anchor="start" font-size="12" fill="#666">Spring Boot app (localhost:8080)</text>
+    <text x="159" y="183" font-weight="bold">Static pages</text>
+    <text x="159" y="201" font-size="12" fill="#555">HTML, CSS, JS</text>
+    <text x="493" y="183" font-weight="bold">Spring Security</text>
+    <text x="493" y="201" font-size="12" fill="#555">session cookie, CSRF, role check</text>
+    <text x="493" y="250" font-weight="bold">Controller</text><text x="493" y="267" font-size="12" fill="#555">receives requests, validates input</text>
+    <text x="493" y="314" font-weight="bold">Service</text><text x="493" y="331" font-size="12" fill="#555">business rules, @Transactional</text>
+    <text x="493" y="378" font-weight="bold">Repository</text><text x="493" y="395" font-size="12" fill="#555">database access (JPA)</text>
+    <text x="159" y="315" font-weight="bold">Scheduled job</text>
+    <text x="159" y="331" font-size="12" fill="#555">expiry every 5 min</text>
+    <text x="380" y="469" font-weight="bold">PostgreSQL 17 (Docker)</text>
+    <text x="380" y="486" font-size="12" fill="#555">tables, views, triggers via Flyway</text>
+    <text x="342" y="138" text-anchor="start" font-size="12" fill="#555">/api calls (JSON)</text>
+    <text x="196" y="114" font-size="12" fill="#555">page loads</text>
+  </g>
+</svg>

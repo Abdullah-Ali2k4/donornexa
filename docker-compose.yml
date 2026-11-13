@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: donornexa-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: donornexa
+      POSTGRES_USER: donornexa
+      POSTGRES_PASSWORD: change-me
+      TZ: Asia/Karachi
+      PGTZ: Asia/Karachi
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U donornexa -d donornexa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
