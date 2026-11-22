@@ -1,0 +1,49 @@
+package com.donornexa.exception;
+
+import com.donornexa.dto.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.stream.Collectors;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException exception, HttpServletRequest request) {
+        String message = exception.getBindingResult().getAllErrors().stream()
+                .map(error -> {
+                    String name = error instanceof FieldError fieldError
+                            ? fieldError.getField() : error.getObjectName();
+                    return name + ": " + error.getDefaultMessage();
+                })
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return respond(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            ResourceNotFoundException exception, HttpServletRequest request) {
+        return respond(HttpStatus.NOT_FOUND, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ErrorResponse> handleBusinessRule(
+            BusinessRuleException exception, HttpServletRequest request) {
+        return respond(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    private ResponseEntity<ErrorResponse> respond(
+            HttpStatus status, String message, HttpServletRequest request) {
+        ErrorResponse body = new ErrorResponse(
+                status.value(), status.getReasonPhrase(), message, request.getRequestURI());
+        return ResponseEntity.status(status).body(body);
+    }
+}
