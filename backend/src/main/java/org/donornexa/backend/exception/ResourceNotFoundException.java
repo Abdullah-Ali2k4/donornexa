@@ -1,4 +1,4 @@
-package com.donornexa.exception;
+package org.donornexa.backend.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
 

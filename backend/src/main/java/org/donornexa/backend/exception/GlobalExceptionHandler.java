@@ -1,6 +1,6 @@
-package com.donornexa.exception;
+package org.donornexa.backend.exception;
 
-import com.donornexa.dto.ErrorResponse;
+import org.donornexa.backend.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
