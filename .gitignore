@@ -13,3 +13,5 @@ target/
 .idea/
 *.iml
 .vscode/
+
+backend/data/
