@@ -14,4 +14,4 @@ target/
 *.iml
 .vscode/
 
-backend/data/
+data/
