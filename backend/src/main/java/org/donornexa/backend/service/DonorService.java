@@ -4,11 +4,13 @@ import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.dto.DonorUpdateRequest;
 import org.donornexa.backend.entity.Donor;
+import org.donornexa.backend.entity.City;
 import org.donornexa.backend.entity.User;
 import org.donornexa.backend.entity.UserRole;
 import org.donornexa.backend.exception.BusinessRuleException;
 import org.donornexa.backend.exception.ResourceNotFoundException;
 import org.donornexa.backend.repository.DonorRepository;
+import org.donornexa.backend.repository.CityRepository;
 import org.donornexa.backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,12 +22,14 @@ public class DonorService {
     private final UserRepository userRepository;
     private final DonorRepository donorRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CityRepository cityRepository;
 
     public DonorService(UserRepository userRepository, DonorRepository donorRepository,
-                        PasswordEncoder passwordEncoder) {
+                        PasswordEncoder passwordEncoder, CityRepository cityRepository) {
         this.userRepository = userRepository;
         this.donorRepository = donorRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cityRepository = cityRepository;
     }
 
     @Transactional
@@ -35,15 +39,19 @@ public class DonorService {
             throw new BusinessRuleException("Email is already registered");
         }
 
-        User user = userRepository.save(new User(
-                email, passwordEncoder.encode(request.password()), UserRole.DONOR));
-        Donor donor = donorRepository.save(new Donor(
+        City city = findCity(request.cityId());
+        User user = new User(email, passwordEncoder.encode(request.password()), UserRole.DONOR);
+        user.updateName(request.name());
+        userRepository.save(user);
+        Donor donor = new Donor(
                 user,
                 request.bloodGroup(),
-                request.city().trim(),
+                city,
                 request.weightKg(),
                 request.dateOfBirth(),
-                request.available()));
+                request.available());
+        donor.updatePhone(request.phone());
+        donorRepository.save(donor);
         return toResponse(donor);
     }
 
@@ -55,13 +63,21 @@ public class DonorService {
     @Transactional
     public DonorResponse update(Long id, DonorUpdateRequest request) {
         Donor donor = findDonor(id);
+        City city = findCity(request.cityId());
         donor.update(
                 request.bloodGroup(),
-                request.city().trim(),
+                city,
                 request.weightKg(),
                 request.dateOfBirth(),
                 request.available());
+        donor.getUser().updateName(request.name());
+        donor.updatePhone(request.phone());
         return toResponse(donor);
+    }
+
+    private City findCity(Long id) {
+        return cityRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("City not found: " + id));
     }
 
     private Donor findDonor(Long id) {
@@ -75,12 +91,15 @@ public class DonorService {
                 donor.getUser().getId(),
                 donor.getUser().getEmail(),
                 donor.getBloodGroup(),
-                donor.getCity(),
+                donor.getCity().getId(),
+                donor.getCity().getName(),
                 donor.getWeightKg(),
                 donor.getDateOfBirth(),
                 donor.isAvailable(),
                 donor.getLastDonationDate(),
                 donor.getCreatedAt(),
-                donor.getUpdatedAt());
+                donor.getUpdatedAt(),
+                donor.getUser().getName(),
+                donor.getPhone());
     }
 }

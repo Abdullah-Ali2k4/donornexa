@@ -4,6 +4,7 @@ import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.entity.BloodGroup;
 import org.donornexa.backend.repository.DonorRepository;
+import org.donornexa.backend.repository.CityRepository;
 import org.donornexa.backend.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,9 @@ class DonorServiceIntegrationTest {
     @Autowired
     private DataSource dataSource;
 
+    @Autowired
+    private CityRepository cityRepository;
+
     @AfterEach
     void tearDown() {
         donorRepository.deleteAll();
@@ -52,10 +56,12 @@ class DonorServiceIntegrationTest {
                 "isolated-test@donornexa.org",
                 "StrongPass123",
                 BloodGroup.O_POSITIVE,
-                "Jamshoro",
+                cityRepository.findAllByOrderByNameAsc().getFirst().getId(),
                 new BigDecimal("68.50"),
                 LocalDate.of(1999, 4, 15),
-                true
+                true,
+                "Test Donor",
+                "03001234567"
         );
 
         DonorResponse saved = donorService.register(request);

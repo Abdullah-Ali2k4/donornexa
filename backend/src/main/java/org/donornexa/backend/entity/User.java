@@ -22,6 +22,9 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(length = 150)
+    private String name;
+
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
@@ -56,5 +59,15 @@ public class User {
 
     public boolean isActive() {
         return active;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void updateName(String name) {
+        if (name != null) {
+            this.name = name.trim();
+        }
     }
 }

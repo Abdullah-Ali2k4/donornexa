@@ -15,10 +15,12 @@ public record DonorRegistrationRequest(
         @NotBlank @Email @Size(max = 255) String email,
         @NotBlank @Size(min = 8, max = 72) String password,
         @NotNull BloodGroup bloodGroup,
-        @NotBlank @Size(max = 100) String city,
+        @NotNull @Positive Long cityId,
         @NotNull @Positive BigDecimal weightKg,
         @NotNull @Past LocalDate dateOfBirth,
-        Boolean available) {
+        Boolean available,
+        @Size(max = 150) String name,
+        @Size(max = 20) String phone) {
 
     public DonorRegistrationRequest {
         if (available == null) {

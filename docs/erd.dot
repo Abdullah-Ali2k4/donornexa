@@ -1,0 +1,29 @@
+digraph DonorNexa {
+  graph [rankdir=LR, bgcolor="white", label="DonorNexa — Issue 26 schema\n11 application tables; Flyway metadata omitted", labelloc=t, fontsize=20, pad=0.4];
+  node [shape=record, fontname="Helvetica", fontsize=11, style=filled, fillcolor="#eef5ff", margin=0.15];
+  edge [fontname="Helvetica", fontsize=9, color="#476582"];
+  users [label="{users|PK id\lname (nullable)\lemail UNIQUE\lpassword_hash\luser_role\lactive\lcreated_at\l}"];
+  cities [label="{cities|PK id\lname UNIQUE\lprovince (nullable)\l}"];
+  donors [label="{donors|PK id\lFK user_id UNIQUE\lFK city_id\lblood_group\lphone / photo (nullable)\lweight_kg / date_of_birth\lavailable / last_donation_date\lcreated_at / updated_at\l}"];
+  hospitals [label="{hospitals|PK id\lFK user_id UNIQUE\lFK city_id\lname / phone\lverification_status\llicence_no / licence_file\ltrust_score\lcreated_at / updated_at\l}"];
+  requests [label="{blood_requests|PK id\lFK hospital_id\lblood_group\lunits_needed / units_fulfilled\lurgency / status\lexpires_at / ward / notes\lcreated_at / updated_at\l}"];
+  matches [label="{request_matches|PK id\lFK request_id\lFK donor_id\lUNIQUE(request_id, donor_id)\lscore / status / responded_at\l}"];
+  donations [label="{donations|PK id\lFK match_id\lFK verified_by\lunits / donated_on\l}"];
+  inventory [label="{blood_inventory|PK,FK hospital_id\lPK blood_group\lunits_available / updated_at\l}"];
+  notifications [label="{notifications|PK id\lFK user_id\lmessage / is_read / created_at\l}"];
+  audit [label="{audit_logs|PK id\lFK actor_user_id (nullable)\lFK blood_request_id (nullable)\laction / entity / entity_id\lold_value / new_value\lip_address / occurred_at\l}"];
+  compatibility [label="{blood_compatibility|PK donor_group\lPK recipient_group\l27 compatible pairs\l}"];
+  donors -> users [label="user_id : CASCADE"];
+  hospitals -> users [label="user_id : CASCADE"];
+  donors -> cities [label="city_id : RESTRICT"];
+  hospitals -> cities [label="city_id : RESTRICT"];
+  requests -> hospitals [label="hospital_id : RESTRICT"];
+  matches -> requests [label="request_id : CASCADE"];
+  matches -> donors [label="donor_id : RESTRICT"];
+  donations -> matches [label="match_id : RESTRICT"];
+  donations -> users [label="verified_by : RESTRICT"];
+  inventory -> hospitals [label="hospital_id : CASCADE"];
+  notifications -> users [label="user_id : CASCADE"];
+  audit -> users [label="actor_user_id : SET NULL"];
+  audit -> requests [label="blood_request_id : SET NULL"];
+}

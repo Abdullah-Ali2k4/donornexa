@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -31,8 +32,15 @@ public class Donor {
     @Column(name = "blood_group", nullable = false, length = 3)
     private BloodGroup bloodGroup;
 
-    @Column(nullable = false, length = 100)
-    private String city;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "city_id", nullable = false)
+    private City city;
+
+    @Column(length = 20)
+    private String phone;
+
+    @Column(length = 255)
+    private String photo;
 
     @Column(name = "weight_kg", nullable = false, precision = 5, scale = 2)
     private BigDecimal weightKg;
@@ -55,7 +63,7 @@ public class Donor {
     protected Donor() {
     }
 
-    public Donor(User user, BloodGroup bloodGroup, String city, BigDecimal weightKg,
+    public Donor(User user, BloodGroup bloodGroup, City city, BigDecimal weightKg,
                  LocalDate dateOfBirth, boolean available) {
         this.user = user;
         this.bloodGroup = bloodGroup;
@@ -67,7 +75,7 @@ public class Donor {
         this.updatedAt = createdAt;
     }
 
-    public void update(BloodGroup bloodGroup, String city, BigDecimal weightKg,
+    public void update(BloodGroup bloodGroup, City city, BigDecimal weightKg,
                        LocalDate dateOfBirth, boolean available) {
         this.bloodGroup = bloodGroup;
         this.city = city;
@@ -89,8 +97,18 @@ public class Donor {
         return bloodGroup;
     }
 
-    public String getCity() {
+    public City getCity() {
         return city;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void updatePhone(String phone) {
+        if (phone != null) {
+            this.phone = phone.trim();
+        }
     }
 
     public BigDecimal getWeightKg() {
