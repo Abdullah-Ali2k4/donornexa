@@ -11,11 +11,14 @@ public record DonorResponse(
         Long userId,
         String email,
         BloodGroup bloodGroup,
+        Long cityId,
         String city,
         BigDecimal weightKg,
         LocalDate dateOfBirth,
         boolean available,
         LocalDate lastDonationDate,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt) {
+        OffsetDateTime updatedAt,
+        String name,
+        String phone) {
 }
