@@ -8,12 +8,16 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(
@@ -49,6 +53,8 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponse> respond(
             HttpStatus status, String message, HttpServletRequest request) {
+        // Log the failure without echoing request bodies or personal identifiers.
+        log.warn("{} {} -> {}", status.value(), request.getRequestURI(), message);
         ErrorResponse body = new ErrorResponse(
                 status.value(), status.getReasonPhrase(), message, request.getRequestURI());
         return ResponseEntity.status(status).body(body);
