@@ -32,7 +32,10 @@ Administrator screens and persisted runtime settings are delivered by #34;
 this issue does not provide a settings endpoint or claim live refresh.
 
 The existing injected `Clock` drives age and interval calculations. Tests use
-a fixed clock. Server-wide timezone changes remain in #28.
+a fixed clock. The application runs on a single explicit timezone
+(`Asia/Karachi`): `ClockConfig` provides a `Clock` in that zone, the JVM
+default timezone is set to it, and Hibernate/Jackson are configured with the
+same zone (issue #28). Do not rely on the host system timezone.
 
 ## Postman
 

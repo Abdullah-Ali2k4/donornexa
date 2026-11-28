@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import org.donornexa.backend.config.ClockConfig;
 import org.donornexa.backend.validation.InputPatterns;
 
 import java.math.BigDecimal;
@@ -75,7 +76,7 @@ public class Donor {
         this.weightKg = weightKg;
         this.dateOfBirth = dateOfBirth;
         this.available = available;
-        this.createdAt = OffsetDateTime.now();
+        this.createdAt = OffsetDateTime.now(ClockConfig.APP_ZONE);
         this.updatedAt = createdAt;
     }
 
@@ -86,7 +87,7 @@ public class Donor {
         this.weightKg = weightKg;
         this.dateOfBirth = dateOfBirth;
         this.available = available;
-        this.updatedAt = OffsetDateTime.now();
+        this.updatedAt = OffsetDateTime.now(ClockConfig.APP_ZONE);
     }
 
     public Long getId() {

@@ -14,6 +14,12 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Karachi
+  jackson:
+    time-zone: Asia/Karachi
 server:
   port: 9000
   servlet:
@@ -29,4 +35,3 @@ donornexa:
   matching:
     standard-limit: ${DONORNEXA_MATCHING_STANDARD_LIMIT:5}
     critical-limit: ${DONORNEXA_MATCHING_CRITICAL_LIMIT:10}
-
