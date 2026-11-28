@@ -69,6 +69,6 @@ class DonorServiceIntegrationTest {
         assertNotNull(saved.id());
         assertEquals("isolated-test@donornexa.org", saved.email());
         assertEquals(1, donorRepository.count());
-        assertEquals(saved.id(), donorService.findById(saved.id()).id());
+        assertEquals(saved.id(), donorService.findById(saved.id(), saved.userId()).id());
     }
 }

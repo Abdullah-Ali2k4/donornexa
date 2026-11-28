@@ -36,6 +36,11 @@ a fixed clock. Server-wide timezone changes remain in #28.
 
 ## Postman
 
+Follow [the security walkthrough](SECURITY.md#postman-walkthrough): registration
+requires CSRF, and profile GET/PUT requires the donor's own login session. Updates
+also require a fresh CSRF token after login. An inactive signed-in account now
+receives `401` from security before profile eligibility validation.
+
 First GET `/api/cities` and use a returned cityId in the existing registration
 body documented in SCHEMA.md. Use a unique email for each new attempt.
 

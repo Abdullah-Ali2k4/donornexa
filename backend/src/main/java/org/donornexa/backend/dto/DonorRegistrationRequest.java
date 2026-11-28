@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.donornexa.backend.entity.BloodGroup;
+import org.donornexa.backend.validation.InputPatterns;
 import org.donornexa.backend.validation.ValidCnic;
 import org.donornexa.backend.validation.ValidEmail;
 import org.donornexa.backend.validation.ValidMobile;
@@ -26,6 +27,7 @@ public record DonorRegistrationRequest(
         @ValidCnic String cnic) {
 
     public DonorRegistrationRequest {
+        email = InputPatterns.normalizeEmail(email);
         if (available == null) {
             available = true;
         }

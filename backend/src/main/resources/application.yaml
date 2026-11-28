@@ -3,7 +3,7 @@ spring:
     name: backend
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
   datasource:
     url: jdbc:h2:file:./data/donornexa
@@ -14,9 +14,14 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
-    database-platform: org.hibernate.dialect.H2Dialect
 server:
   port: 9000
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: false
 
 donornexa:
   eligibility:
@@ -24,6 +29,4 @@ donornexa:
   matching:
     standard-limit: ${DONORNEXA_MATCHING_STANDARD_LIMIT:5}
     critical-limit: ${DONORNEXA_MATCHING_CRITICAL_LIMIT:10}
-
-
 
