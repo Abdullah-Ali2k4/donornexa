@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import org.donornexa.backend.validation.InputPatterns;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -35,6 +36,9 @@ public class Donor {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "city_id", nullable = false)
     private City city;
+
+    @Column(length = 13, unique = true)
+    private String cnic;
 
     @Column(length = 20)
     private String phone;
@@ -101,13 +105,23 @@ public class Donor {
         return city;
     }
 
+    public String getCnic() {
+        return cnic;
+    }
+
+    public void updateCnic(String cnic) {
+        if (cnic != null) {
+            this.cnic = InputPatterns.normalizeCnic(cnic);
+        }
+    }
+
     public String getPhone() {
         return phone;
     }
 
     public void updatePhone(String phone) {
         if (phone != null) {
-            this.phone = phone.trim();
+            this.phone = InputPatterns.normalizeMobile(phone);
         }
     }
 

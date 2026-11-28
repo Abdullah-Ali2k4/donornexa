@@ -120,12 +120,12 @@ class DonorEligibilityEnforcementTest {
         DonorResponse created = service.register(registration(TODAY.minusYears(25), "70", true));
         DonorResponse before = service.findById(created.id());
         var update = new DonorUpdateRequest(BloodGroup.O_NEGATIVE, cityId(), new BigDecimal(weight),
-                birth, false, "Changed name", "000");
+                birth, false, "Changed name", "03001234567");
         assertThrows(BusinessRuleException.class, () -> service.update(created.id(), update));
         assertEquals(before, service.findById(created.id()));
         String body = """
                 {"bloodGroup":"O-","cityId":%d,"weightKg":%s,"dateOfBirth":"%s",
-                 "available":false,"name":"Changed name","phone":"000"}
+                 "available":false,"name":"Changed name","phone":"03001234567"}
                 """.formatted(cityId(), weight, birth);
         var result = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
                 URI.create("http://localhost:" + port + "/api/donors/" + created.id()))
@@ -149,7 +149,7 @@ class DonorEligibilityEnforcementTest {
         jdbc.update("UPDATE users SET active=FALSE WHERE id=?", created.userId());
         DonorResponse before = service.findById(created.id());
         var update = new DonorUpdateRequest(BloodGroup.O_NEGATIVE, cityId(), new BigDecimal("72"),
-                TODAY.minusYears(25), false, "Changed name", "000");
+                TODAY.minusYears(25), false, "Changed name", "03001234567");
         var failure = assertThrows(BusinessRuleException.class, () -> service.update(created.id(), update));
         assertEquals("Donor account must be active", failure.getMessage());
         assertEquals(before, service.findById(created.id()));
