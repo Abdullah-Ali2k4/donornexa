@@ -12,4 +12,8 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 
     @Query("select d from Donor d join fetch d.user join fetch d.city where d.id in :ids")
     List<Donor> findAllWithUserAndCityByIdIn(@Param("ids") Collection<Long> ids);
+
+    boolean existsByCnic(String cnic);
+
+    boolean existsByCnicAndIdNot(String cnic, Long id);
 }
