@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +50,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBusinessRule(
             BusinessRuleException exception, HttpServletRequest request) {
         return respond(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidUploadException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidUpload(
+            InvalidUploadException exception, HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleOversizedUpload(
+            MaxUploadSizeExceededException exception, HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Licence PDF must not exceed 2 MB", request);
+    }
+
+    @ExceptionHandler(FileStorageException.class)
+    public ResponseEntity<ErrorResponse> handleStorageFailure(
+            FileStorageException exception, HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
     private ResponseEntity<ErrorResponse> respond(

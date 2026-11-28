@@ -18,14 +18,16 @@ are never included in account/profile responses.
 | POST `/api/logout` | Valid CSRF required |
 | GET `/api/me` | Authenticated; returns `userId`, `email`, `role` |
 | GET/PUT `/api/donors/{id}` | DONOR, own profile only |
+| GET `/api/hospitals/me/licence` | HOSPITAL, own licence only |
+| GET `/api/admin/hospitals/{id}/licence` | ADMIN |
 | POST `/api/requests`, `/api/requests/{id}/close`, `/api/requests/{id}/cancel` | HOSPITAL with a VERIFIED hospital profile |
 | POST `/api/requests/{id}/accept`, `/api/requests/{id}/decline` | DONOR |
 | `/api/admin/**`, `/admin/**` | ADMIN |
 | `/donor/**`, `/hospital/**` | Corresponding role |
 | Everything else | Authenticated by default |
 
-Future routes above have authorization rules, not placeholder implementations.
-Hospital onboarding, requests, admin actions and frontend pages remain separate
+Future request routes above have authorization rules, not placeholder implementations.
+Request workflows, admin verification actions and frontend pages remain separate
 issues. `HospitalAccess` queries the existing hospital/user relationship and
 verification status. PENDING/REJECTED hospitals may log in but cannot perform
 request operations. Those operations will also need their own resource ownership
@@ -35,7 +37,9 @@ Donor reads/updates query by both donor ID and authenticated user ID. A missing
 profile and another donor's profile both return the existing structured `404`.
 ADMIN receives no implicit donor-profile access. Registration always creates an
 active DONOR; extra `role`, `active` or `verificationStatus` inputs cannot override
-server-owned values.
+server-owned values. Hospital registration likewise always creates an active
+HOSPITAL account with PENDING verification and a trust score of 100. Licence
+files are private and only available to their owner or an administrator.
 
 ## Sessions, CSRF and errors
 
