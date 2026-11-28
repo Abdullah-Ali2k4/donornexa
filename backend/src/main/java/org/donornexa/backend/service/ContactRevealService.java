@@ -59,6 +59,9 @@ public class ContactRevealService {
         if (!STATUS_ACCEPTED.equals(target.status()) && !STATUS_COMPLETED.equals(target.status())) {
             throw new BusinessRuleException("Donor contact details can only be revealed after acceptance");
         }
+        if (!target.donorActive()) {
+            throw new BusinessRuleException("Donor contact details cannot be revealed for a blocked account");
+        }
 
         // Fail closed: audit write executes in this transaction with zero contact data in audit_logs.
         auditService.record(ENTITY_REQUEST_MATCH, target.matchId(), ACTION_REVEAL,

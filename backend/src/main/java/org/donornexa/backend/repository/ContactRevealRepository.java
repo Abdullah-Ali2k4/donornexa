@@ -69,6 +69,7 @@ public class ContactRevealRepository {
                        r.hospital_id,
                        m.donor_id,
                        m.status,
+                       u.active AS donor_active,
                        u.name,
                        d.phone,
                        u.email,
@@ -86,6 +87,7 @@ public class ContactRevealRepository {
                 rs.getLong("hospital_id"),
                 rs.getLong("donor_id"),
                 rs.getString("status"),
+                rs.getBoolean("donor_active"),
                 rs.getString("name"),
                 rs.getString("phone"),
                 rs.getString("email"),
@@ -103,6 +105,7 @@ public class ContactRevealRepository {
     }
 
     public record RevealTarget(long matchId, long requestId, long hospitalId, long donorId, String status,
-                               String name, String rawPhone, String email, String bloodGroup, String cityName) {
+                               boolean donorActive, String name, String rawPhone, String email,
+                               String bloodGroup, String cityName) {
     }
 }

@@ -3,12 +3,14 @@ package org.donornexa.backend.service;
 import org.donornexa.backend.entity.Donor;
 import org.donornexa.backend.config.EligibilityProperties;
 import org.donornexa.backend.exception.BusinessRuleException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.OptionalInt;
 
 @Service
 public class DonorEligibilityService {
@@ -19,10 +21,22 @@ public class DonorEligibilityService {
 
     private final Clock clock;
     private final EligibilityProperties properties;
+    private final CooldownDaysProvider cooldownDaysProvider;
 
     public DonorEligibilityService(Clock clock, EligibilityProperties properties) {
+        this(clock, properties, OptionalInt::empty);
+    }
+
+    @Autowired
+    public DonorEligibilityService(
+            Clock clock, EligibilityProperties properties, CooldownDaysProvider cooldownDaysProvider) {
         this.clock = clock;
         this.properties = properties;
+        this.cooldownDaysProvider = cooldownDaysProvider;
+    }
+
+    public int getEffectiveCooldownDays() {
+        return cooldownDaysProvider.findCooldownDays().orElse(properties.getCooldownDays());
     }
 
     public boolean hasEligibleAge(Donor donor) {
@@ -53,7 +67,7 @@ public class DonorEligibilityService {
     private boolean hasPassedCooldown(Donor donor, LocalDate asOfDate) {
         LocalDate lastDonationDate = donor.getLastDonationDate();
         return lastDonationDate == null
-                || !lastDonationDate.plusDays(properties.getCooldownDays()).isAfter(asOfDate);
+                || !lastDonationDate.plusDays(getEffectiveCooldownDays()).isAfter(asOfDate);
     }
 
     // Profile maintenance must not require availability or a passed donation interval.
