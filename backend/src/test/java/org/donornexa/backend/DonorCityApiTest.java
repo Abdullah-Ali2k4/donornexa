@@ -8,9 +8,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
 
@@ -26,14 +23,14 @@ class DonorCityApiTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-    private final HttpClient client = HttpClient.newHttpClient();
+    private SessionClient client;
     private final JsonMapper mapper = JsonMapper.builder().build();
 
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Content-Type", "application/json")
-                .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                        : HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+        if (client == null) {
+            client = new SessionClient(port);
+        }
+        return client.call(method, path, body);
     }
 
     @Test
@@ -61,6 +58,7 @@ class DonorCityApiTest {
         long userId = profile.get("userId").asLong();
         String path = "/api/donors/" + donorId;
         try {
+            client.login(email, "StrongPass123");
             assertEquals(path, created.headers().firstValue("Location").orElseThrow());
             assertEquals(firstCity, profile.get("cityId").asLong());
             assertFalse(profile.has("passwordHash"));

@@ -38,7 +38,6 @@ public class DonorService {
 
     @Transactional
     public DonorResponse register(DonorRegistrationRequest request) {
-        // Canonical lower-case email policy; auth (#4) must normalize identically on login.
         String email = InputPatterns.normalizeEmail(request.email());
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new BusinessRuleException("Email is already registered");
@@ -68,13 +67,13 @@ public class DonorService {
     }
 
     @Transactional(readOnly = true)
-    public DonorResponse findById(Long id) {
-        return toResponse(findDonor(id));
+    public DonorResponse findById(Long id, Long userId) {
+        return toResponse(findDonor(id, userId));
     }
 
     @Transactional
-    public DonorResponse update(Long id, DonorUpdateRequest request) {
-        Donor donor = findDonor(id);
+    public DonorResponse update(Long id, Long userId, DonorUpdateRequest request) {
+        Donor donor = findDonor(id, userId);
         String canonicalCnic = InputPatterns.normalizeCnic(request.cnic());
         if (canonicalCnic != null && donorRepository.existsByCnicAndIdNot(canonicalCnic, id)) {
             throw new BusinessRuleException("CNIC is already registered");
@@ -99,8 +98,9 @@ public class DonorService {
                 .orElseThrow(() -> new ResourceNotFoundException("City not found: " + id));
     }
 
-    private Donor findDonor(Long id) {
-        return donorRepository.findById(id)
+    private Donor findDonor(Long id, Long userId) {
+        // Deliberate 404 for missing and non-owned profiles, avoiding ID disclosure.
+        return donorRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Donor not found: " + id));
     }
 

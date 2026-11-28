@@ -4,8 +4,10 @@ import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.dto.DonorUpdateRequest;
 import org.donornexa.backend.service.DonorService;
+import org.donornexa.backend.security.AccountPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,13 +36,14 @@ public class DonorController {
     }
 
     @GetMapping("/{id}")
-    public DonorResponse findById(@PathVariable Long id) {
-        return donorService.findById(id);
+    public DonorResponse findById(@PathVariable Long id, @AuthenticationPrincipal AccountPrincipal principal) {
+        return donorService.findById(id, principal.getUserId());
     }
 
     @PutMapping("/{id}")
     public DonorResponse update(
-            @PathVariable Long id, @Valid @RequestBody DonorUpdateRequest request) {
-        return donorService.update(id, request);
+            @PathVariable Long id, @Valid @RequestBody DonorUpdateRequest request,
+            @AuthenticationPrincipal AccountPrincipal principal) {
+        return donorService.update(id, principal.getUserId(), request);
     }
 }

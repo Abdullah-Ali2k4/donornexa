@@ -14,9 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
 
@@ -40,7 +37,7 @@ class DonorValidationApiTest {
     @Autowired
     private UserRepository users;
 
-    private final HttpClient client = HttpClient.newHttpClient();
+    private SessionClient client;
     private final JsonMapper mapper = JsonMapper.builder().build();
 
     @AfterEach
@@ -53,11 +50,10 @@ class DonorValidationApiTest {
     }
 
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Content-Type", "application/json")
-                .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                        : HttpRequest.BodyPublishers.ofString(body))
-                .build(), HttpResponse.BodyHandlers.ofString());
+        if (client == null) {
+            client = new SessionClient(port);
+        }
+        return client.call(method, path, body);
     }
 
     private String registrationJson(String email, String phone, String cnic) {
@@ -144,7 +140,7 @@ class DonorValidationApiTest {
     }
 
     @Test
-    void enforcesConsistentEmailCasePolicyAnd409DuplicateCheck() throws Exception {
+    void enforcesConsistentEmailCasePolicyOnRegisterLoginAndDuplicateCheck() throws Exception {
         var created = call("POST", "/api/donors",
                 registrationJson("  Upper.Case@Example.COM  ", "03001234567", null));
         assertEquals(201, created.statusCode(), created.body());
@@ -152,6 +148,13 @@ class DonorValidationApiTest {
         assertEquals("upper.case@example.com", body.get("email").asString());
 
         assertTrue(users.findByEmailIgnoreCase(InputPatterns.normalizeEmail("UPPER.CASE@EXAMPLE.COM")).isPresent());
+
+        // Login with lower-case + surrounding whitespace succeeds identically to registration.
+        var loginClient = new SessionClient(port);
+        loginClient.login("  upper.case@example.com ", "StrongPass123");
+        var me = loginClient.call("GET", "/api/me", null);
+        assertEquals(200, me.statusCode(), me.body());
+        assertEquals("upper.case@example.com", mapper.readTree(me.body()).get("email").asString());
 
         var duplicate = call("POST", "/api/donors",
                 registrationJson("upper.case@example.com", "03001234568", null));
@@ -181,15 +184,22 @@ class DonorValidationApiTest {
     void validatesAndChecksUniquenessOnDonorUpdate() throws Exception {
         var first = call("POST", "/api/donors",
                 registrationJson(UUID.randomUUID() + "@example.test", "03001234567", "35202-1234567-1"));
+        assertEquals(201, first.statusCode(), first.body());
+
+        String secondEmail = UUID.randomUUID() + "@example.test";
         var second = call("POST", "/api/donors",
-                registrationJson(UUID.randomUUID() + "@example.test", "03001234568", "35202-7654321-2"));
+                registrationJson(secondEmail, "03001234568", "35202-7654321-2"));
+        assertEquals(201, second.statusCode(), second.body());
         long secondId = mapper.readTree(second.body()).get("id").asLong();
+
+        var authed = new SessionClient(port);
+        authed.login(secondEmail, "StrongPass123");
 
         String updateWithOwnCnic = """
                 {"bloodGroup":"O-","cityId":%d,"weightKg":72,"dateOfBirth":"2000-01-01",
                  "available":true,"name":"Updated","phone":"0312-7654321","cnic":"3520276543212"}
                 """.formatted(cityId());
-        var ok = call("PUT", "/api/donors/" + secondId, updateWithOwnCnic);
+        var ok = authed.call("PUT", "/api/donors/" + secondId, updateWithOwnCnic);
         assertEquals(200, ok.statusCode(), ok.body());
         assertEquals("0312-7654321", mapper.readTree(ok.body()).get("phone").asString());
         assertEquals("35202-7654321-2", mapper.readTree(ok.body()).get("cnic").asString());
@@ -198,12 +208,12 @@ class DonorValidationApiTest {
                 {"bloodGroup":"O-","cityId":%d,"weightKg":72,"dateOfBirth":"2000-01-01",
                  "available":true,"name":"Updated","phone":"0312-7654321","cnic":"3520212345671"}
                 """.formatted(cityId());
-        assertEquals(409, call("PUT", "/api/donors/" + secondId, updateWithFirstCnic).statusCode());
+        assertEquals(409, authed.call("PUT", "/api/donors/" + secondId, updateWithFirstCnic).statusCode());
 
         String updateWithBadCnic = """
                 {"bloodGroup":"O-","cityId":%d,"weightKg":72,"dateOfBirth":"2000-01-01",
                  "available":true,"name":"Updated","phone":"0312-7654321","cnic":"3520-27654321-2"}
                 """.formatted(cityId());
-        assertEquals(400, call("PUT", "/api/donors/" + secondId, updateWithBadCnic).statusCode());
+        assertEquals(400, authed.call("PUT", "/api/donors/" + secondId, updateWithBadCnic).statusCode());
     }
 }
