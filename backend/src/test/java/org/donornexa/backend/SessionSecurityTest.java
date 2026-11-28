@@ -197,8 +197,9 @@ class SessionSecurityTest {
         assertEquals(403, donor.call("GET", "/hospital/probe", null).statusCode());
         assertEquals(200, donor.call("GET", "/donor/probe", null).statusCode());
         assertEquals(0, routes.calls.get());
-        assertEquals(204, donor.call("POST", "/api/requests/1/accept", "{}").statusCode());
-        assertEquals(204, donor.call("POST", "/api/requests/1/decline", "{}").statusCode());
+        // Real MatchResponseController handles /accept and /decline; 409 proves DONOR passed RBAC.
+        assertEquals(409, donor.call("POST", "/api/requests/1/accept", "{}").statusCode());
+        assertEquals(409, donor.call("POST", "/api/requests/1/decline", "{}").statusCode());
 
         for (String status : List.of("PENDING", "REJECTED", "VERIFIED")) {
             long id = account("HOSPITAL", true);
@@ -312,8 +313,7 @@ class SessionSecurityTest {
             return "Allowed";
         }
 
-        @PostMapping({"/api/requests", "/api/requests/{id}/cancel", "/api/requests/{id}/close",
-                "/api/requests/{id}/accept", "/api/requests/{id}/decline"})
+        @PostMapping({"/api/requests", "/api/requests/{id}/cancel", "/api/requests/{id}/close"})
         @ResponseStatus(HttpStatus.NO_CONTENT)
         void operation() {
             calls.incrementAndGet();
