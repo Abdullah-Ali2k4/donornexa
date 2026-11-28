@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Locale;
 
 public record DonorRegistrationRequest(
         @NotBlank @Email @Size(max = 255) String email,
@@ -23,6 +24,9 @@ public record DonorRegistrationRequest(
         @Size(max = 20) String phone) {
 
     public DonorRegistrationRequest {
+        if (email != null) {
+            email = email.trim().toLowerCase(Locale.ROOT);
+        }
         if (available == null) {
             available = true;
         }

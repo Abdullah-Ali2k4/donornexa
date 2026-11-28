@@ -1,0 +1,9 @@
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+spring:
+  h2:
+    console:
+      enabled: false

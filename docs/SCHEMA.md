@@ -50,6 +50,9 @@ it refers to several entity types and retains historical identifiers.
 
 ## Postman walkthrough
 
+Issue #4 now requires CSRF for registration and login before profile GET/PUT.
+Follow [SECURITY.md](SECURITY.md#postman-walkthrough) alongside the payloads below.
+
 Run the app from `backend` with `bash mvnw spring-boot:run` only when ready to
 upgrade that development database. Flyway automatically migrates the configured
 database at startup. Stop the app and make a separate backup of the development
@@ -83,7 +86,7 @@ disposable databases and does not start against that file.
 
 Name and phone are returned only by the existing profile DTO. Future matching
 and guest endpoints must use contact-free DTOs, per Issue #12. This issue does
-not add authentication; ownership protection remains Issue #4. Full phone/CNIC
+originally added no authentication; ownership protection is now supplied by Issue #4. Full phone/CNIC
 format normalization remains Issue #38; this change enforces length only.
 
 ## Verification and ERD

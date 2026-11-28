@@ -37,7 +37,7 @@ public class DonorService {
 
     @Transactional
     public DonorResponse register(DonorRegistrationRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.email();
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new BusinessRuleException("Email is already registered");
         }
@@ -60,13 +60,13 @@ public class DonorService {
     }
 
     @Transactional(readOnly = true)
-    public DonorResponse findById(Long id) {
-        return toResponse(findDonor(id));
+    public DonorResponse findById(Long id, Long userId) {
+        return toResponse(findDonor(id, userId));
     }
 
     @Transactional
-    public DonorResponse update(Long id, DonorUpdateRequest request) {
-        Donor donor = findDonor(id);
+    public DonorResponse update(Long id, Long userId, DonorUpdateRequest request) {
+        Donor donor = findDonor(id, userId);
         City city = findCity(request.cityId());
         donor.update(
                 request.bloodGroup(),
@@ -85,8 +85,9 @@ public class DonorService {
                 .orElseThrow(() -> new ResourceNotFoundException("City not found: " + id));
     }
 
-    private Donor findDonor(Long id) {
-        return donorRepository.findById(id)
+    private Donor findDonor(Long id, Long userId) {
+        // Deliberate 404 for missing and non-owned profiles, avoiding ID disclosure.
+        return donorRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Donor not found: " + id));
     }
 
