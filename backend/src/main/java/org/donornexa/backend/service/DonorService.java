@@ -23,13 +23,16 @@ public class DonorService {
     private final DonorRepository donorRepository;
     private final PasswordEncoder passwordEncoder;
     private final CityRepository cityRepository;
+    private final DonorEligibilityService eligibilityService;
 
     public DonorService(UserRepository userRepository, DonorRepository donorRepository,
-                        PasswordEncoder passwordEncoder, CityRepository cityRepository) {
+                        PasswordEncoder passwordEncoder, CityRepository cityRepository,
+                        DonorEligibilityService eligibilityService) {
         this.userRepository = userRepository;
         this.donorRepository = donorRepository;
         this.passwordEncoder = passwordEncoder;
         this.cityRepository = cityRepository;
+        this.eligibilityService = eligibilityService;
     }
 
     @Transactional
@@ -42,7 +45,6 @@ public class DonorService {
         City city = findCity(request.cityId());
         User user = new User(email, passwordEncoder.encode(request.password()), UserRole.DONOR);
         user.updateName(request.name());
-        userRepository.save(user);
         Donor donor = new Donor(
                 user,
                 request.bloodGroup(),
@@ -51,6 +53,8 @@ public class DonorService {
                 request.dateOfBirth(),
                 request.available());
         donor.updatePhone(request.phone());
+        eligibilityService.validateProfile(donor);
+        userRepository.save(user);
         donorRepository.save(donor);
         return toResponse(donor);
     }
@@ -72,6 +76,7 @@ public class DonorService {
                 request.available());
         donor.getUser().updateName(request.name());
         donor.updatePhone(request.phone());
+        eligibilityService.validateProfile(donor);
         return toResponse(donor);
     }
 
