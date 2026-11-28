@@ -18,6 +18,7 @@ are never included in account/profile responses.
 | POST `/api/logout` | Valid CSRF required |
 | GET `/api/me` | Authenticated; returns `userId`, `email`, `role` |
 | GET/PUT `/api/donors/{id}` | DONOR, own profile only |
+| GET/PATCH/PUT `/api/donors/me/**` | DONOR, signed-in donor self-service only |
 | GET `/api/hospitals/me/licence` | HOSPITAL, own licence only |
 | GET `/api/admin/hospitals/{id}/licence` | ADMIN |
 | POST `/api/requests`, `/api/requests/{id}/close`, `/api/requests/{id}/cancel` | HOSPITAL with a VERIFIED hospital profile |

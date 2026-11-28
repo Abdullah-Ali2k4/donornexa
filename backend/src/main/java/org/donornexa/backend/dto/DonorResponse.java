@@ -21,5 +21,8 @@ public record DonorResponse(
         OffsetDateTime updatedAt,
         String name,
         String phone,
-        String cnic) {
+        String cnic,
+        LocalDate eligibleAgainOn,
+        boolean cooldownEligible,
+        boolean hasPhoto) {
 }

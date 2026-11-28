@@ -13,6 +13,8 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 
     Optional<Donor> findByIdAndUserId(Long id, Long userId);
 
+    Optional<Donor> findByUserId(Long userId);
+
     @Query("select d from Donor d join fetch d.user join fetch d.city where d.id in :ids")
     List<Donor> findAllWithUserAndCityByIdIn(@Param("ids") Collection<Long> ids);
 
