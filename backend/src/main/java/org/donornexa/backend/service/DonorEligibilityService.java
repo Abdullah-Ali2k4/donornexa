@@ -1,6 +1,8 @@
 package org.donornexa.backend.service;
 
 import org.donornexa.backend.entity.Donor;
+import org.donornexa.backend.config.EligibilityProperties;
+import org.donornexa.backend.exception.BusinessRuleException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -14,12 +16,13 @@ public class DonorEligibilityService {
     private static final int MINIMUM_AGE = 18;
     private static final int MAXIMUM_AGE = 60;
     private static final BigDecimal MINIMUM_WEIGHT_KG = new BigDecimal("50.00");
-    private static final long COOLDOWN_DAYS = 56;
 
     private final Clock clock;
+    private final EligibilityProperties properties;
 
-    public DonorEligibilityService(Clock clock) {
+    public DonorEligibilityService(Clock clock, EligibilityProperties properties) {
         this.clock = clock;
+        this.properties = properties;
     }
 
     public boolean hasEligibleAge(Donor donor) {
@@ -42,7 +45,21 @@ public class DonorEligibilityService {
     public boolean hasPassedCooldown(Donor donor) {
         LocalDate lastDonationDate = donor.getLastDonationDate();
         return lastDonationDate == null
-                || !lastDonationDate.plusDays(COOLDOWN_DAYS).isAfter(LocalDate.now(clock));
+                || !lastDonationDate.plusDays(properties.getCooldownDays()).isAfter(LocalDate.now(clock));
+    }
+
+    // Profile maintenance must not require availability or a passed donation interval.
+    // Those temporary restrictions apply only when selecting donors for matching.
+    public void validateProfile(Donor donor) {
+        if (!hasEligibleAge(donor)) {
+            throw new BusinessRuleException("Donor age must be between 18 and 60 years");
+        }
+        if (!meetsMinimumWeight(donor)) {
+            throw new BusinessRuleException("Donor weight must be at least 50 kg");
+        }
+        if (!hasActiveAccount(donor)) {
+            throw new BusinessRuleException("Donor account must be active");
+        }
     }
 
     public boolean isEligible(Donor donor) {

@@ -2,6 +2,7 @@ package org.donornexa.backend.service;
 
 import org.donornexa.backend.entity.Donor;
 import org.donornexa.backend.entity.User;
+import org.donornexa.backend.config.EligibilityProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,7 @@ class DonorEligibilityServiceTest {
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(Instant.parse("2026-06-15T12:00:00Z"), ZoneOffset.UTC);
-        service = new DonorEligibilityService(clock);
+        service = new DonorEligibilityService(clock, new EligibilityProperties());
         donor = mock(Donor.class);
         user = mock(User.class);
         when(donor.getUser()).thenReturn(user);
@@ -111,15 +112,15 @@ class DonorEligibilityServiceTest {
     }
 
     @Test
-    void rejectsDonationFiftyFiveDaysAgo() {
-        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(55));
+    void rejectsDonationEightyNineDaysAgo() {
+        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(89));
 
         assertFalse(service.hasPassedCooldown(donor));
     }
 
     @Test
-    void acceptsDonationExactlyFiftySixDaysAgo() {
-        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(56));
+    void acceptsDonationExactlyNinetyDaysAgo() {
+        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(90));
 
         assertTrue(service.hasPassedCooldown(donor));
     }
@@ -173,7 +174,7 @@ class DonorEligibilityServiceTest {
     @Test
     void rejectsDonorWhenCooldownRuleFails() {
         makeDonorEligible();
-        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(55));
+        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(89));
 
         assertFalse(service.isEligible(donor));
     }
@@ -183,6 +184,6 @@ class DonorEligibilityServiceTest {
         when(donor.getWeightKg()).thenReturn(new BigDecimal("70.00"));
         when(donor.isAvailable()).thenReturn(true);
         when(user.isActive()).thenReturn(true);
-        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(56));
+        when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(90));
     }
 }
