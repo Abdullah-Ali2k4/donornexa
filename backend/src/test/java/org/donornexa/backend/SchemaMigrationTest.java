@@ -184,4 +184,18 @@ class SchemaMigrationTest {
         rejects("INSERT INTO donors(id,user_id,blood_group,city_id,weight_kg,date_of_birth,cnic) "
                 + "SELECT 203,104,'O-',id,65,DATE '1998-01-01','3520212345671' FROM cities WHERE name='Lahore'");
     }
+
+    @Test
+    void addsNullableDeclineReasonColumnInV7() throws SQLException {
+        migrate("7");
+        assertEquals("1", scalar("SELECT COUNT(*) FROM information_schema.columns "
+                + "WHERE table_name = 'REQUEST_MATCHES' AND column_name = 'DECLINE_REASON'"));
+        insertWorkflow();
+        assertEquals(null, scalar("SELECT decline_reason FROM request_matches WHERE id=401"));
+        execute("UPDATE request_matches SET status='DECLINED', decline_reason='Out of city' WHERE id=401");
+        assertEquals("Out of city", scalar("SELECT decline_reason FROM request_matches WHERE id=401"));
+        execute("UPDATE request_matches SET decline_reason=NULL WHERE id=401");
+        assertEquals(null, scalar("SELECT decline_reason FROM request_matches WHERE id=401"));
+        migrate("7");
+    }
 }
