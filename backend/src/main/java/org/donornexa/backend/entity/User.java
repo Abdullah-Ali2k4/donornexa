@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.donornexa.backend.config.ClockConfig;
+
 import java.time.OffsetDateTime;
 
 @Entity
@@ -46,7 +48,7 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.active = true;
-        this.createdAt = OffsetDateTime.now();
+        this.createdAt = OffsetDateTime.now(ClockConfig.APP_ZONE);
     }
 
     public Long getId() {
