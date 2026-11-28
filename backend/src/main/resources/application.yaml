@@ -21,6 +21,9 @@ server:
 donornexa:
   eligibility:
     cooldown-days: 90
+  matching:
+    standard-limit: ${DONORNEXA_MATCHING_STANDARD_LIMIT:5}
+    critical-limit: ${DONORNEXA_MATCHING_CRITICAL_LIMIT:10}
 
 
 
