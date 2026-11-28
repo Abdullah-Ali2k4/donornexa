@@ -26,7 +26,11 @@ public class DonorEligibilityService {
     }
 
     public boolean hasEligibleAge(Donor donor) {
-        int age = Period.between(donor.getDateOfBirth(), LocalDate.now(clock)).getYears();
+        return hasEligibleAge(donor, LocalDate.now(clock));
+    }
+
+    private boolean hasEligibleAge(Donor donor, LocalDate asOfDate) {
+        int age = Period.between(donor.getDateOfBirth(), asOfDate).getYears();
         return age >= MINIMUM_AGE && age <= MAXIMUM_AGE;
     }
 
@@ -43,9 +47,13 @@ public class DonorEligibilityService {
     }
 
     public boolean hasPassedCooldown(Donor donor) {
+        return hasPassedCooldown(donor, LocalDate.now(clock));
+    }
+
+    private boolean hasPassedCooldown(Donor donor, LocalDate asOfDate) {
         LocalDate lastDonationDate = donor.getLastDonationDate();
         return lastDonationDate == null
-                || !lastDonationDate.plusDays(properties.getCooldownDays()).isAfter(LocalDate.now(clock));
+                || !lastDonationDate.plusDays(properties.getCooldownDays()).isAfter(asOfDate);
     }
 
     // Profile maintenance must not require availability or a passed donation interval.
@@ -63,10 +71,14 @@ public class DonorEligibilityService {
     }
 
     public boolean isEligible(Donor donor) {
-        return hasEligibleAge(donor)
+        return isEligible(donor, LocalDate.now(clock));
+    }
+
+    public boolean isEligible(Donor donor, LocalDate asOfDate) {
+        return hasEligibleAge(donor, asOfDate)
                 && meetsMinimumWeight(donor)
                 && isAvailable(donor)
                 && hasActiveAccount(donor)
-                && hasPassedCooldown(donor);
+                && hasPassedCooldown(donor, asOfDate);
     }
 }

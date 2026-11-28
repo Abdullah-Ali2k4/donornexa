@@ -174,4 +174,14 @@ class SchemaMigrationTest {
         assertEquals("0", scalar("SELECT COUNT(*) FROM hospitals"));
         assertEquals("0", scalar("SELECT COUNT(*) FROM blood_inventory"));
     }
+
+    @Test
+    void addsUniqueCanonicalCnicColumnInV6() throws SQLException {
+        migrate("6");
+        insertUsers();
+        execute("INSERT INTO donors(id,user_id,blood_group,city_id,weight_kg,date_of_birth,cnic) "
+                + "SELECT 201,101,'A+',id,70,DATE '2000-01-01','3520212345671' FROM cities WHERE name='Lahore'");
+        rejects("INSERT INTO donors(id,user_id,blood_group,city_id,weight_kg,date_of_birth,cnic) "
+                + "SELECT 203,104,'O-',id,65,DATE '1998-01-01','3520212345671' FROM cities WHERE name='Lahore'");
+    }
 }

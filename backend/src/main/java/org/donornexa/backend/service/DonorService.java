@@ -3,15 +3,16 @@ package org.donornexa.backend.service;
 import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.dto.DonorUpdateRequest;
-import org.donornexa.backend.entity.Donor;
 import org.donornexa.backend.entity.City;
+import org.donornexa.backend.entity.Donor;
 import org.donornexa.backend.entity.User;
 import org.donornexa.backend.entity.UserRole;
 import org.donornexa.backend.exception.BusinessRuleException;
 import org.donornexa.backend.exception.ResourceNotFoundException;
-import org.donornexa.backend.repository.DonorRepository;
 import org.donornexa.backend.repository.CityRepository;
+import org.donornexa.backend.repository.DonorRepository;
 import org.donornexa.backend.repository.UserRepository;
+import org.donornexa.backend.validation.InputPatterns;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +38,14 @@ public class DonorService {
 
     @Transactional
     public DonorResponse register(DonorRegistrationRequest request) {
-        String email = request.email();
+        String email = InputPatterns.normalizeEmail(request.email());
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new BusinessRuleException("Email is already registered");
+        }
+
+        String canonicalCnic = InputPatterns.normalizeCnic(request.cnic());
+        if (canonicalCnic != null && donorRepository.existsByCnic(canonicalCnic)) {
+            throw new BusinessRuleException("CNIC is already registered");
         }
 
         City city = findCity(request.cityId());
@@ -53,6 +59,7 @@ public class DonorService {
                 request.dateOfBirth(),
                 request.available());
         donor.updatePhone(request.phone());
+        donor.updateCnic(canonicalCnic);
         eligibilityService.validateProfile(donor);
         userRepository.save(user);
         donorRepository.save(donor);
@@ -67,6 +74,11 @@ public class DonorService {
     @Transactional
     public DonorResponse update(Long id, Long userId, DonorUpdateRequest request) {
         Donor donor = findDonor(id, userId);
+        String canonicalCnic = InputPatterns.normalizeCnic(request.cnic());
+        if (canonicalCnic != null && donorRepository.existsByCnicAndIdNot(canonicalCnic, id)) {
+            throw new BusinessRuleException("CNIC is already registered");
+        }
+
         City city = findCity(request.cityId());
         donor.update(
                 request.bloodGroup(),
@@ -76,6 +88,7 @@ public class DonorService {
                 request.available());
         donor.getUser().updateName(request.name());
         donor.updatePhone(request.phone());
+        donor.updateCnic(canonicalCnic);
         eligibilityService.validateProfile(donor);
         return toResponse(donor);
     }
@@ -106,6 +119,7 @@ public class DonorService {
                 donor.getCreatedAt(),
                 donor.getUpdatedAt(),
                 donor.getUser().getName(),
-                donor.getPhone());
+                InputPatterns.formatMobile(donor.getPhone()),
+                InputPatterns.formatCnic(donor.getCnic()));
     }
 }

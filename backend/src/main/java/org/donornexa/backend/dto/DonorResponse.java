@@ -20,5 +20,6 @@ public record DonorResponse(
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
         String name,
-        String phone) {
+        String phone,
+        String cnic) {
 }

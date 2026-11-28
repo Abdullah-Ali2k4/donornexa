@@ -76,7 +76,7 @@ class DonorCityApiTest {
             assertEquals(secondCity, saved.get("cityId").asLong());
             assertEquals(cities.get(1).get("name").asString(), saved.get("city").asString());
             assertEquals("Test Donor", saved.get("name").asString());
-            assertEquals("03001234567", saved.get("phone").asString());
+            assertEquals("0300-1234567", saved.get("phone").asString());
             assertFalse(saved.get("available").asBoolean());
             assertEquals(404, call("PUT", path, update.formatted(Long.MAX_VALUE)).statusCode());
             assertEquals(secondCity, mapper.readTree(call("GET", path, null).body()).get("cityId").asLong());
