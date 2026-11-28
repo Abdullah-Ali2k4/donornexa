@@ -20,9 +20,8 @@ flowchart LR
     Matcher --> Audit[AuditService]
     MatchRepo --> Database[(DonorNexa database)]
     Donors --> Database
-    Matcher -->|saves an offer| Database
-    Matcher -->|saves a notification| Database
-    Matcher -->|saves an audit event| Database
+    MatchRepo -->|saves offer and notification| Database
+    Audit -->|saves audit event| Database
 ```
 
 **Current boundary:** `MatchingService` is implemented as a backend service,
@@ -83,7 +82,8 @@ are rolled back together.
 
 The service reads the request from the database. It only matches a request with
 status `OPEN` whose deadline is still in the future. The hospital city is used
-to give a small ranking bonus to nearby donors.
+to give a small ranking bonus when a donor has the same city ID. The service
+does not calculate distance.
 
 ### 2. Blood groups must be compatible
 
@@ -96,8 +96,9 @@ or notified, even for a Critical request.
 
 The service reuses `DonorEligibilityService`. A donor must meet the project's
 age and weight rules, have an active account, be available, and have passed
-the configured donation cooldown. Matching does not copy those rules into a
-second place.
+the configured donation cooldown. A donor with no recorded last donation date
+passes the cooldown interval check; the other eligibility rules still apply.
+Matching does not copy those rules into a second place.
 
 ### 4. Eligible donors receive a score
 
@@ -145,7 +146,8 @@ For each selected donor, the service writes:
    donor profile and stores the score.
 2. A `notifications` row for the donor's user account. The message says a
    compatible request is available; it does not include patient notes or
-   contact details.
+   contact details. It is an unread inbox row in the database; this service
+   does not send email or SMS.
 3. An `audit_logs` row recording the new match status, `null → PENDING`.
 
 These rows are saved in one transaction. The matching service does not accept
@@ -157,8 +159,10 @@ and reservation belong to issue #11; donation completion belongs to issue #29.
 The database query uses `SELECT ... FOR UPDATE` on the request row. This is a
 row-level write lock. It means two matching calls for the same request cannot
 both decide that no offers exist and send duplicate batches. The second call
-waits for the first transaction to finish, then sees the saved offers. Other
-requests use different rows and can proceed at the same time.
+waits for the first transaction to finish. If the first transaction commits,
+the waiting call sees its offers; if it rolls back, the waiting call can
+continue and build its own batch. Other requests use different rows and can
+proceed at the same time.
 
 The service also handles a repeated call while a request is still open and
 unexpired: if offers already exist, it returns the saved donor IDs and scores
