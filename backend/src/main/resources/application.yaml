@@ -1,6 +1,10 @@
 spring:
   application:
     name: backend
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   h2:
     console:
       enabled: false
@@ -30,6 +34,8 @@ server:
         secure: false
 
 donornexa:
+  storage:
+    root: ${DONORNEXA_STORAGE_ROOT:./data/uploads}
   eligibility:
     cooldown-days: 90
   matching:

@@ -9,7 +9,11 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -39,6 +43,38 @@ class SessionClient {
             refreshCsrf();
         }
         return raw(method, path, body, "application/json", method.equals("GET") ? null : csrfToken);
+    }
+
+    HttpResponse<String> multipart(String path, Map<String, String> fields,
+                                   String fileField, String filename, String fileContentType,
+                                   byte[] fileContent) throws Exception {
+        if (csrfToken == null) {
+            refreshCsrf();
+        }
+        String boundary = "donornexa-" + UUID.randomUUID();
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        for (var field : fields.entrySet()) {
+            write(body, "--" + boundary + "\r\n");
+            write(body, "Content-Disposition: form-data; name=\"" + field.getKey() + "\"\r\n\r\n");
+            write(body, field.getValue() + "\r\n");
+        }
+        write(body, "--" + boundary + "\r\n");
+        write(body, "Content-Disposition: form-data; name=\"" + fileField
+                + "\"; filename=\"" + filename + "\"\r\n");
+        write(body, "Content-Type: " + fileContentType + "\r\n\r\n");
+        body.write(fileContent);
+        write(body, "\r\n--" + boundary + "--\r\n");
+
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .header(csrfHeader, csrfToken)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+                .build();
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static void write(ByteArrayOutputStream output, String value) throws IOException {
+        output.write(value.getBytes(StandardCharsets.UTF_8));
     }
 
     HttpResponse<String> loginAttempt(String email, String password) throws Exception {

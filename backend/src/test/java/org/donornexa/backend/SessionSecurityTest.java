@@ -83,7 +83,8 @@ class SessionSecurityTest {
             int status = client.call("GET", path, null).statusCode();
             assertTrue(status == 200 || status == 404, path + ": " + status);
         }
-        assertEquals(404, client.call("POST", "/api/hospitals/register", "{}").statusCode());
+        // The public route is reached; JSON is rejected because registration is multipart.
+        assertEquals(415, client.call("POST", "/api/hospitals/register", "{}").statusCode());
     }
 
     @Test

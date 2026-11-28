@@ -10,12 +10,14 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
@@ -71,10 +73,34 @@ public class GlobalExceptionHandler {
         return warnAndRespond(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed", request);
     }
 
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<?> handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException exception, HttpServletRequest request) {
+        return warnAndRespond(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Content type is not supported", request);
+    }
+
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<?> handleBusinessRule(
             BusinessRuleException exception, HttpServletRequest request) {
         return warnAndRespond(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidUploadException.class)
+    public ResponseEntity<?> handleInvalidUpload(
+            InvalidUploadException exception, HttpServletRequest request) {
+        return warnAndRespond(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<?> handleOversizedUpload(
+            MaxUploadSizeExceededException exception, HttpServletRequest request) {
+        return warnAndRespond(HttpStatus.BAD_REQUEST, "Uploaded file must not exceed 2 MB", request);
+    }
+
+    @ExceptionHandler(FileStorageException.class)
+    public ResponseEntity<?> handleStorageFailure(
+            FileStorageException exception, HttpServletRequest request) {
+        return warnAndRespond(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})

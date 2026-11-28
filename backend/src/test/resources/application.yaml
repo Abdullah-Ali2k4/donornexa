@@ -1,6 +1,10 @@
 spring:
   application:
     name: backend
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   h2:
     console:
       enabled: false
@@ -26,3 +30,7 @@ server:
         http-only: true
         same-site: lax
         secure: false
+
+donornexa:
+  storage:
+    root: ${java.io.tmpdir}/donornexa-test-uploads

@@ -33,7 +33,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/donors", "/api/hospitals/register").permitAll()
                         .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/donors/**", "/donor/**").hasRole("DONOR")
-                        .requestMatchers("/hospital/**").hasRole("HOSPITAL")
+                        .requestMatchers("/api/hospitals/**", "/hospital/**").hasRole("HOSPITAL")
                         .requestMatchers(HttpMethod.POST, "/api/requests/{id}/accept", "/api/requests/{id}/decline")
                             .hasRole("DONOR")
                         .requestMatchers(HttpMethod.POST, "/api/requests", "/api/requests/{id}/cancel",
