@@ -13,6 +13,8 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -109,6 +111,7 @@ class DonorEligibilityServiceTest {
         when(donor.getLastDonationDate()).thenReturn(null);
 
         assertTrue(service.hasPassedCooldown(donor));
+        assertNull(service.eligibleAgainOn(donor));
     }
 
     @Test
@@ -123,6 +126,18 @@ class DonorEligibilityServiceTest {
         when(donor.getLastDonationDate()).thenReturn(TODAY.minusDays(90));
 
         assertTrue(service.hasPassedCooldown(donor));
+        assertEquals(TODAY, service.eligibleAgainOn(donor));
+    }
+
+    @Test
+    void eligibleDateUsesConfiguredCooldown() {
+        EligibilityProperties properties = new EligibilityProperties();
+        properties.setCooldownDays(120);
+        service = new DonorEligibilityService(
+                Clock.fixed(Instant.parse("2026-06-15T12:00:00Z"), ZoneOffset.UTC), properties);
+        when(donor.getLastDonationDate()).thenReturn(LocalDate.of(2026, 1, 1));
+
+        assertEquals(LocalDate.of(2026, 5, 1), service.eligibleAgainOn(donor));
     }
 
     @Test

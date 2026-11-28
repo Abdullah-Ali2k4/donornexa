@@ -48,6 +48,12 @@ class SessionClient {
     HttpResponse<String> multipart(String path, Map<String, String> fields,
                                    String fileField, String filename, String fileContentType,
                                    byte[] fileContent) throws Exception {
+        return multipart("POST", path, fields, fileField, filename, fileContentType, fileContent);
+    }
+
+    HttpResponse<String> multipart(String method, String path, Map<String, String> fields,
+                                   String fileField, String filename, String fileContentType,
+                                   byte[] fileContent) throws Exception {
         if (csrfToken == null) {
             refreshCsrf();
         }
@@ -68,7 +74,7 @@ class SessionClient {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .header(csrfHeader, csrfToken)
-                .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+                .method(method, HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }

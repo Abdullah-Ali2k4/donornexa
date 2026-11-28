@@ -50,6 +50,11 @@ public class DonorEligibilityService {
         return hasPassedCooldown(donor, LocalDate.now(clock));
     }
 
+    public LocalDate eligibleAgainOn(Donor donor) {
+        LocalDate lastDonationDate = donor.getLastDonationDate();
+        return lastDonationDate == null ? null : lastDonationDate.plusDays(properties.getCooldownDays());
+    }
+
     private boolean hasPassedCooldown(Donor donor, LocalDate asOfDate) {
         LocalDate lastDonationDate = donor.getLastDonationDate();
         return lastDonationDate == null

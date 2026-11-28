@@ -138,6 +138,20 @@ public class Donor {
         return available;
     }
 
+    public void updateAvailability(boolean available) {
+        this.available = available;
+        this.updatedAt = OffsetDateTime.now(ClockConfig.APP_ZONE);
+    }
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void updatePhoto(String photo) {
+        this.photo = photo;
+        this.updatedAt = OffsetDateTime.now(ClockConfig.APP_ZONE);
+    }
+
     public LocalDate getLastDonationDate() {
         return lastDonationDate;
     }
