@@ -209,9 +209,13 @@ class SessionSecurityTest {
             var hospital = new SessionClient(port);
             hospital.login(emailFor(id), PASSWORD);
             assertEquals(200, hospital.call("GET", "/hospital/probe", null).statusCode());
-            int expected = status.equals("VERIFIED") ? 204 : 403;
-            for (String path : List.of("/api/requests", "/api/requests/1/cancel", "/api/requests/1/close")) {
-                assertEquals(expected, hospital.call("POST", path, "{}").statusCode(), status + path);
+            int expectedStub = status.equals("VERIFIED") ? 204 : 403;
+            // Real BloodRequestController handles POST /api/requests; VERIFIED fails validation (400) on {}.
+            int expectedCreate = status.equals("VERIFIED") ? 400 : 403;
+            assertEquals(expectedCreate, hospital.call("POST", "/api/requests", "{}").statusCode(),
+                    status + "/api/requests");
+            for (String path : List.of("/api/requests/1/cancel", "/api/requests/1/close")) {
+                assertEquals(expectedStub, hospital.call("POST", path, "{}").statusCode(), status + path);
             }
             assertError(hospital.call("POST", "/api/requests/1/accept", "{}"), 403, "/api/requests/1/accept");
             jdbc.update("UPDATE hospitals SET verification_status='REJECTED' WHERE user_id=?", id);
@@ -314,7 +318,7 @@ class SessionSecurityTest {
             return "Allowed";
         }
 
-        @PostMapping({"/api/requests", "/api/requests/{id}/cancel", "/api/requests/{id}/close"})
+        @PostMapping({"/api/requests/{id}/cancel", "/api/requests/{id}/close"})
         @ResponseStatus(HttpStatus.NO_CONTENT)
         void operation() {
             calls.incrementAndGet();

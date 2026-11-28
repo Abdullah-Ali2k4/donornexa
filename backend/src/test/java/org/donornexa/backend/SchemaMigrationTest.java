@@ -198,4 +198,18 @@ class SchemaMigrationTest {
         assertEquals(null, scalar("SELECT decline_reason FROM request_matches WHERE id=401"));
         migrate("7");
     }
+
+    @Test
+    void enforcesUniqueMatchAndFiresDonationTriggerInV8() throws SQLException {
+        migrate("8");
+        assertEquals("1", scalar("SELECT COUNT(*) FROM information_schema.triggers "
+                + "WHERE trigger_name = 'TRG_DONATIONS_AFTER_INSERT'"));
+        insertWorkflow();
+        execute("INSERT INTO donations(match_id,units,donated_on,verified_by) "
+                + "VALUES(401,1,DATE '2026-06-15',103)");
+        assertEquals("2026-06-15", scalar("SELECT last_donation_date FROM donors WHERE id=201"));
+        rejects("INSERT INTO donations(match_id,units,donated_on,verified_by) "
+                + "VALUES(401,1,DATE '2026-06-16',103)");
+        migrate("8");
+    }
 }
