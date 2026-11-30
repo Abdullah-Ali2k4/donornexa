@@ -116,14 +116,17 @@
   }
 
   function urgencyBadge(urgency) {
-    const u = String(urgency || "").toUpperCase();
-    let cls = "badge badge-normal";
+    const u = String(urgency || "NORMAL").toUpperCase();
+    let cls = "status-tag status-tag-normal";
     if (u === "CRITICAL") {
-      cls = "badge badge-critical";
+      cls = "status-tag status-tag-critical";
     } else if (u === "URGENT") {
-      cls = "badge badge-urgent";
+      cls = "status-tag status-tag-urgent";
     }
-    return el("span", { className: cls, text: u || "NORMAL" });
+    return el("span", { className: cls }, [
+      el("span", { className: "status-tag-dot", "aria-hidden": "true" }),
+      el("span", { text: u })
+    ]);
   }
 
   function statusBadge(status) {

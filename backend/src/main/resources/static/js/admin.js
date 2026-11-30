@@ -20,7 +20,7 @@
       accent: cs.getPropertyValue("--accent").trim() || "#1d4ed8",
       flare: cs.getPropertyValue("--flare").trim() || "#e11d48",
       supply: cs.getPropertyValue("--chart-supply").trim() || "#0d9488",
-      success: cs.getPropertyValue("--success-ink").trim() || "#065f46",
+      fulfilled: cs.getPropertyValue("--chart-fulfilled").trim() || "#059669",
       track: cs.getPropertyValue("--chart-track").trim() || "#dce4f0",
       grid: cs.getPropertyValue("--chart-grid").trim() || "rgba(15, 23, 42, 0.08)",
       tick: cs.getPropertyValue("--chart-tick").trim() || "#415066"
@@ -143,7 +143,7 @@
         labels,
         datasets: [
           { label: "Open demand", data: demand, backgroundColor: p.flare, borderRadius: 4 },
-          { label: "In stock", data: supply, backgroundColor: p.accent, borderRadius: 4 }
+          { label: "In stock", data: supply, backgroundColor: p.supply, borderRadius: 4 }
         ]
       },
       options: {
@@ -214,7 +214,7 @@
         datasets: [
           {
             data: [completed, shortfall],
-            backgroundColor: [p.accent, p.track],
+            backgroundColor: [p.fulfilled, p.track],
             borderWidth: 0
           }
         ]

@@ -34,7 +34,7 @@
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", resolved === "dark" ? "#0b1220" : "#1d4ed8");
+      metaTheme.setAttribute("content", resolved === "dark" ? "#0e0f12" : "#1d4ed8");
     }
 
     if (persist) {
@@ -71,6 +71,9 @@
         applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
       });
     });
+    if (root.lucide && typeof root.lucide.createIcons === "function") {
+      root.lucide.createIcons();
+    }
   });
 
   root.DonorNexaTheme = Object.freeze({
