@@ -347,6 +347,8 @@ p {
   border-radius: var(--radius-md);
   padding: var(--space-5);
   box-shadow: var(--shadow-xs);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-interactive {
