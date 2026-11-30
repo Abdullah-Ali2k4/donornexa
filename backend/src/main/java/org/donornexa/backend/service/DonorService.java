@@ -3,6 +3,7 @@ package org.donornexa.backend.service;
 import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.DonationHistoryItem;
 import org.donornexa.backend.dto.DonationHistoryResponse;
+import org.donornexa.backend.dto.DonorMatchResponse;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.dto.DonorUpdateRequest;
 import org.donornexa.backend.entity.City;
@@ -122,6 +123,12 @@ public class DonorService {
         findDonorByUserId(userId);
         List<DonationHistoryItem> donations = historyRepository.findCompletedByUserId(userId);
         return new DonationHistoryResponse(donations.size(), badges(donations.size()), donations);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DonorMatchResponse> findOwnMatches(Long userId) {
+        findDonorByUserId(userId);
+        return historyRepository.findMatchesByUserId(userId);
     }
 
     @Transactional
