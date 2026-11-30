@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Administrator workspace on DonorNexa: blood-supply charts, hospital verification, user moderation, city and cooldown settings, searchable records, CSV export, and audit logs.">
+  <meta name="theme-color" content="#b91c1c">
+  <title>Admin Workspace — DonorNexa</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/admin.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">DN</span>
+        <span>DonorNexa</span>
+      </a>
+      <nav class="nav-actions" aria-label="Account navigation">
+        <div class="nav-user">
+          <span id="nav-user-role" class="badge badge-critical">ADMIN</span>
+          <span id="nav-user-email" class="nav-user-email">Loading…</span>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="wrap dashboard-shell" data-enter>
+      <div class="dashboard-head">
+        <div>
+          <h1>Administrator workspace</h1>
+          <p class="muted">Monitor blood demand and fulfilment, verify hospitals, manage system settings, search all records, and inspect the audit trail.</p>
+        </div>
+        <button id="admin-refresh-all-btn" type="button" class="btn btn-secondary btn-sm">Refresh dashboard</button>
+      </div>
+
+      <div id="admin-banner" class="banner hidden" role="alert"></div>
+
+      <!-- Section 1: Three CEP Charts (#15) -->
+      <section aria-labelledby="charts-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="charts-heading">Operational analytics</h2>
+            <p class="card-subtitle">Reserved matches, completed donations, and hospital stock are tracked separately.</p>
+          </div>
+          <form id="chart-range-form" class="chart-controls">
+            <div class="field">
+              <label for="chart-from">From date</label>
+              <input id="chart-from" name="from" type="date">
+            </div>
+            <div class="field">
+              <label for="chart-to">To date</label>
+              <input id="chart-to" name="to" type="date">
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Update charts</button>
+          </form>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Requests per week</h3>
+                <p id="chart-weekly-meta" class="card-subtitle tabular">Loading…</p>
+              </div>
+            </div>
+            <div class="chart-stage">
+              <canvas id="chart-requests-weekly" aria-label="Requests per week chart" role="img"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Demand vs. supply</h3>
+                <p id="chart-ds-meta" class="card-subtitle tabular">Open outstanding units vs. inventory</p>
+              </div>
+            </div>
+            <div class="chart-stage">
+              <canvas id="chart-demand-supply" aria-label="Blood group demand versus supply chart" role="img"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Fulfilment rate</h3>
+                <p id="chart-fulfilment-meta" class="card-subtitle tabular">Loading…</p>
+              </div>
+            </div>
+            <div id="chart-fulfilment-empty" class="empty-state hidden">
+              <p id="chart-fulfilment-empty-text">No data</p>
+            </div>
+            <div id="chart-fulfilment-stage" class="chart-stage">
+              <canvas id="chart-fulfilment-rate" aria-label="Fulfilment rate chart" role="img"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 2: Searchable, Sortable, Paginated Records + CSV Export + Audit Log (#35) -->
+      <section class="card" aria-labelledby="records-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="records-heading">Records &amp; audit explorer</h2>
+            <p class="card-subtitle">Debounced search, allowlisted sorting, pagination, hospital verification, user moderation, and CSV export.</p>
+          </div>
+          <a id="export-csv-btn" class="btn btn-secondary btn-sm" href="/api/admin/donors/export">Export CSV</a>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Record tables">
+          <button type="button" class="tab-btn" role="tab" data-resource="donors" aria-selected="true">Donors</button>
+          <button type="button" class="tab-btn" role="tab" data-resource="hospitals" aria-selected="false">Hospitals</button>
+          <button type="button" class="tab-btn" role="tab" data-resource="users" aria-selected="false">Users</button>
+          <button type="button" class="tab-btn" role="tab" data-resource="requests" aria-selected="false">Blood requests</button>
+          <button type="button" class="tab-btn" role="tab" data-resource="donations" aria-selected="false">Donations</button>
+          <button type="button" class="tab-btn" role="tab" data-resource="audit-logs" aria-selected="false">Audit log</button>
+        </div>
+
+        <div id="explorer-filters" class="filter-bar" aria-label="Table filters"></div>
+        <div id="explorer-banner" class="banner hidden" role="alert"></div>
+        <div id="explorer-table-host">
+          <div class="empty-state">
+            <p>Loading records…</p>
+          </div>
+        </div>
+
+        <div class="pager">
+          <span id="pager-summary" class="tabular">Loading…</span>
+          <div class="pager-controls">
+            <label for="page-size-select" class="sr-only">Rows per page</label>
+            <select id="page-size-select" aria-label="Rows per page" style="min-height: 44px; padding: 0.4rem 0.65rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);">
+              <option value="10">10 / page</option>
+              <option value="20" selected>20 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+            <button id="pager-prev-btn" type="button" class="btn btn-secondary btn-sm">Previous</button>
+            <button id="pager-next-btn" type="button" class="btn btn-secondary btn-sm">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: System Settings & Cities CRUD (#34) -->
+      <section class="ops-grid" aria-label="System administration">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Donation cooldown policy</h2>
+              <p class="card-subtitle">Controls how many days a donor waits after a completed donation before becoming eligible again.</p>
+            </div>
+          </div>
+
+          <div id="settings-banner" class="banner hidden" role="alert"></div>
+
+          <form id="settings-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="cooldown-days-input">Cooldown period (days, 1–365)</label>
+              <input id="cooldown-days-input" name="cooldownDays" type="number" min="1" max="365" required
+                     data-error-target="cooldown-days-error">
+              <span id="cooldown-days-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div>
+              <button id="settings-save-btn" type="submit" class="btn btn-primary">Save cooldown setting</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Cities directory</h2>
+              <p class="card-subtitle">Add, rename, or remove cities. Cities currently in use by donors or hospitals cannot be deleted.</p>
+            </div>
+          </div>
+
+          <div id="cities-banner" class="banner hidden" role="alert"></div>
+
+          <form id="city-create-form" class="filter-bar" novalidate>
+            <div class="field">
+              <label for="new-city-name">City name</label>
+              <input id="new-city-name" name="name" type="text" maxlength="100" required placeholder="Bahawalpur"
+                     data-error-target="new-city-name-error">
+              <span id="new-city-name-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="new-city-province">Province (optional)</label>
+              <input id="new-city-province" name="province" type="text" maxlength="100" placeholder="Punjab"
+                     data-error-target="new-city-province-error">
+              <span id="new-city-province-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <button id="city-create-btn" type="submit" class="btn btn-primary btn-sm">Add city</button>
+          </form>
+
+          <div id="cities-table-host">
+            <div class="empty-state">
+              <p>Loading cities…</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>DonorNexa — Administrator Workspace</p>
+      <a href="/">Public emergency board</a>
+    </div>
+  </footer>
+</body>
+</html>
