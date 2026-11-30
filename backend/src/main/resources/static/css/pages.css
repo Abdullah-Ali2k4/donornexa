@@ -13,6 +13,14 @@
   align-items: start;
 }
 
+.hero-grid > *,
+.dashboard-shell > *,
+.split-grid > *,
+.charts-grid > *,
+.ops-grid > * {
+  min-width: 0;
+}
+
 @media (min-width: 960px) {
   .hero-grid {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -106,10 +114,15 @@
 
 .board-meta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+}
+
+.board-meta > div {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .emergency-list {
