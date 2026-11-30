@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="DonorNexa connects verified hospitals with eligible blood donors across Pakistan with privacy-protected matching and live emergency status.">
+  <meta name="theme-color" content="#b91c1c">
+  <title>DonorNexa — Emergency Blood-Donor Coordination</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/public.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">DN</span>
+        <span>DonorNexa</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <a class="btn btn-ghost" href="#how-it-works">How it works</a>
+        <a class="btn btn-secondary" href="/login">Sign in</a>
+        <a class="btn btn-primary" href="/register">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-section" data-enter aria-labelledby="hero-heading">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Emergency Blood-Donor Coordination</span>
+          <h1 id="hero-heading">Connecting verified hospitals with eligible blood donors.</h1>
+          <p class="hero-lead">
+            Connecting Donors. Bridging Lives. Saving Hope. Hospitals post verified requests, DonorNexa ranks compatible eligible donors by city and readiness, and personal phone numbers stay hidden until a donor accepts.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/register">Register as donor</a>
+            <a class="btn btn-secondary" href="/register?role=hospital">Register hospital</a>
+          </div>
+
+          <div class="stats-strip" aria-label="Live network statistics">
+            <article class="stat-card">
+              <p class="stat-label">Active requests</p>
+              <p id="stat-active" class="stat-value tabular">—</p>
+              <p class="stat-note">Open &amp; within deadline</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Registered donors</p>
+              <p id="stat-donors" class="stat-value tabular">—</p>
+              <p class="stat-note">Active donor accounts</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Units fulfilled</p>
+              <p id="stat-fulfilled" class="stat-value tabular">—</p>
+              <p class="stat-note">Completed donations</p>
+            </article>
+          </div>
+          <p id="stats-sync-note" class="field-hint tabular" aria-live="polite">Loading live statistics…</p>
+        </div>
+
+        <section class="card board-panel" aria-labelledby="board-heading">
+          <div class="board-meta">
+            <div>
+              <h2 id="board-heading">Active emergencies</h2>
+              <p class="card-subtitle">Blood group, city, urgency, and time remaining only — no patient names or phone numbers.</p>
+            </div>
+            <button id="refresh-board-btn" type="button" class="btn btn-secondary btn-sm">Refresh board</button>
+          </div>
+
+          <div id="public-error-banner" class="banner banner-error hidden" role="alert"></div>
+
+          <div id="emergencies-list" class="emergency-list" aria-live="polite">
+            <div class="empty-state">
+              <p>Loading active emergencies…</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section-band" aria-labelledby="workflow-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="workflow-heading">How DonorNexa coordinates a request</h2>
+          <p class="muted">Every step enforces medical eligibility, concurrency safety, and donor privacy from request creation to completed donation.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="card step-card">
+            <p class="step-index">01 · VERIFIED REQUEST</p>
+            <h3>Hospital posts need</h3>
+            <p>Only admin-verified hospitals can open blood requests, with blood group, required units, urgency tier, and deadline.</p>
+          </article>
+          <article class="card step-card">
+            <p class="step-index">02 · ELIGIBLE MATCHING</p>
+            <h3>Compatible donors ranked</h3>
+            <p>The matching engine checks ABO/Rh compatibility, age 18–60, weight ≥ 50 kg, availability, and cooldown before ranking top donors.</p>
+          </article>
+          <article class="card step-card">
+            <p class="step-index">03 · AUDITED RELEASE</p>
+            <h3>Contact revealed on accept</h3>
+            <p>Donor phone numbers stay masked until the donor accepts. Every contact reveal and completed donation updates inventory and the audit log.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>DonorNexa — Connecting Donors. Bridging Lives. Saving Hope.</p>
+      <div class="footer-links">
+        <a href="/login">Sign in</a>
+        <a href="/register">Donor registration</a>
+        <a href="/register?role=hospital">Hospital registration</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Sign in to DonorNexa as a donor, verified hospital, or administrator.">
+  <meta name="theme-color" content="#b91c1c">
+  <title>Sign in — DonorNexa</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="/js/validation.js"></script>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/auth.js"></script>
+</head>
+<body data-auth-page="login">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">DN</span>
+        <span>DonorNexa</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <a class="btn btn-ghost" href="/">Emergency board</a>
+        <a class="btn btn-primary" href="/register">Create account</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="auth-section" data-enter aria-labelledby="login-heading">
+      <div class="wrap">
+        <div class="card auth-card">
+          <div class="auth-header">
+            <h1 id="login-heading">Sign in to DonorNexa</h1>
+            <p class="muted">Enter your email and password to open your Donor, Hospital, or Admin workspace.</p>
+          </div>
+
+          <div id="login-banner" class="banner hidden" role="alert"></div>
+
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <input id="login-email" name="email" type="email" autocomplete="username" required
+                     placeholder="you@example.org" data-error-target="login-email-error">
+              <span id="login-email-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required
+                     data-error-target="login-password-error">
+              <span id="login-password-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <button id="login-submit" type="submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+
+          <div class="auth-footer">
+            <span>New to DonorNexa?</span>
+            <a href="/register">Register as donor or hospital</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>DonorNexa — Role-based blood-donor coordination.</p>
+      <a href="/">Back to public board</a>
+    </div>
+  </footer>
+</body>
+</html>
