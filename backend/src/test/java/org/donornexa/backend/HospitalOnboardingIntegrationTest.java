@@ -8,6 +8,7 @@ import org.donornexa.backend.dto.HospitalRegistrationRequest;
 import org.donornexa.backend.service.HospitalService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -66,6 +67,7 @@ class HospitalOnboardingIntegrationTest {
 
     private final JsonMapper mapper = JsonMapper.builder().build();
 
+    @BeforeEach
     @AfterEach
     void cleanDatabaseAndFiles() throws IOException {
         jdbc.update("DELETE FROM hospitals");
