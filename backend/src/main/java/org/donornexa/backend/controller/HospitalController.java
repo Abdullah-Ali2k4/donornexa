@@ -1,6 +1,7 @@
 package org.donornexa.backend.controller;
 
 import jakarta.validation.Valid;
+import org.donornexa.backend.dto.HospitalMeResponse;
 import org.donornexa.backend.dto.HospitalRegistrationRequest;
 import org.donornexa.backend.dto.HospitalResponse;
 import org.donornexa.backend.security.AccountPrincipal;
@@ -35,6 +36,11 @@ public class HospitalController {
             @Valid @ModelAttribute HospitalRegistrationRequest request) {
         HospitalResponse hospital = hospitalService.register(request);
         return ResponseEntity.created(URI.create("/api/hospitals/" + hospital.id())).body(hospital);
+    }
+
+    @GetMapping("/hospitals/me")
+    public HospitalMeResponse ownProfile(@AuthenticationPrincipal AccountPrincipal principal) {
+        return hospitalService.findOwnProfile(principal.getUserId());
     }
 
     @GetMapping("/hospitals/me/licence")

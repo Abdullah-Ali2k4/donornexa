@@ -3,6 +3,7 @@ package org.donornexa.backend.controller;
 import org.donornexa.backend.dto.DonorRegistrationRequest;
 import org.donornexa.backend.dto.AvailabilityUpdateRequest;
 import org.donornexa.backend.dto.DonationHistoryResponse;
+import org.donornexa.backend.dto.DonorMatchResponse;
 import org.donornexa.backend.dto.DonorResponse;
 import org.donornexa.backend.dto.DonorUpdateRequest;
 import org.donornexa.backend.service.DonorService;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/donors")
@@ -71,6 +73,11 @@ public class DonorController {
     @GetMapping("/me/donations")
     public DonationHistoryResponse donationHistory(@AuthenticationPrincipal AccountPrincipal principal) {
         return donorService.findOwnDonationHistory(principal.getUserId());
+    }
+
+    @GetMapping("/me/matches")
+    public List<DonorMatchResponse> ownMatches(@AuthenticationPrincipal AccountPrincipal principal) {
+        return donorService.findOwnMatches(principal.getUserId());
     }
 
     @PutMapping(path = "/me/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
