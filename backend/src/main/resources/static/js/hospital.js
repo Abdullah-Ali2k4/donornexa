@@ -32,7 +32,16 @@
     ui.setText("summary-trust", profile.trustScore + " / 100");
 
     const createBtn = document.getElementById("create-request-btn");
+    const createForm = document.getElementById("create-request-form");
     const status = profile.verificationStatus;
+    const isVerified = status === "VERIFIED";
+
+    if (createForm) {
+      createForm.querySelectorAll("input, select, textarea, button").forEach(function (ctrl) {
+        ctrl.disabled = !isVerified;
+      });
+    }
+
     if (status === "PENDING") {
       ui.showBanner(
         "verification-banner",
@@ -427,12 +436,26 @@
   async function refreshAll() {
     ui.clearBanner("hospital-banner");
     try {
-      const results = await Promise.all([
-        api.get("/api/hospitals/me"),
-        api.get("/api/requests")
-      ]);
-      renderProfile(results[0]);
-      requestsCache = Array.isArray(results[1]) ? results[1] : [];
+      const profile = await api.get("/api/hospitals/me");
+      renderProfile(profile);
+
+      if (profile.verificationStatus !== "VERIFIED") {
+        requestsCache = [];
+        selectedRequestId = null;
+        ui.setText("summary-open-requests", 0);
+        const container = document.getElementById("requests-table-container");
+        ui.clear(container);
+        container.appendChild(
+          ui.el("div", { className: "empty-state" }, [
+            ui.el("p", { text: "Blood requests unlock once an administrator verifies your hospital licence." }),
+            ui.el("p", { text: "Your uploaded licence PDF is available above via Download licence PDF." })
+          ])
+        );
+        return;
+      }
+
+      const requests = await api.get("/api/requests");
+      requestsCache = Array.isArray(requests) ? requests : [];
       renderRequestsTable();
       if (selectedRequestId && requestsCache.some(function (r) { return r.id === selectedRequestId; })) {
         await selectRequest(selectedRequestId);
