@@ -1,53 +1,65 @@
 /* DonorNexa Design Tokens — 100% hand-written CSS3 custom properties.
- * Clinical-civic palette: warm crisp off-white canvas, deep slate ink,
- * clinical blood-crimson brand accent, semantic status tokens. Zero violet/lavender.
+ * Triadic 120° color system:
+ *   - Base neutral: Cool clinical alabaster (light) / Midnight navy (dark)
+ *   - Main accent (221°): Trust Cobalt Blue (#1D4ED8 / #3B82F6) — calm, loyalty, reliability
+ *   - 120° Triadic flare (341°): Vitality Coral-Crimson (#E11D48 / #FB7185) — live pulse & critical urgency
+ * Zero violet/lavender anywhere.
  */
 :root {
   /* Surfaces */
-  --bg: #faf9f7;
+  --bg: #f6f8fc;
   --surface: #ffffff;
-  --surface-subtle: #f3f1ec;
+  --surface-subtle: #edf2f9;
   --surface-raised: #ffffff;
-  --border: #e5e2dc;
-  --border-strong: #cfc9be;
+  --header-bg: rgba(246, 248, 252, 0.90);
+  --border: #dce4f0;
+  --border-strong: #bac7db;
 
   /* Ink */
-  --ink: #14181f;
-  --ink-secondary: #4a5362;
-  --ink-muted: #646e7d;
+  --ink: #0f172a;
+  --ink-secondary: #415066;
+  --ink-muted: #5d6c82;
   --ink-inverse: #ffffff;
 
-  /* Brand accent (clinical crimson) */
-  --accent: #b91c1c;
-  --accent-hover: #991b1b;
-  --accent-active: #7f1d1d;
-  --accent-soft: #fef2f2;
-  --accent-border: #fecaca;
+  /* Main Brand Accent — 221° Trust Cobalt Blue */
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-active: #1e3a8a;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-glow: rgba(29, 78, 216, 0.24);
+
+  /* 120° Triadic Flare — 341° Vitality Coral-Crimson */
+  --flare: #e11d48;
+  --flare-hover: #be123c;
+  --flare-soft: #fff1f2;
+  --flare-border: #fecdd3;
+  --flare-glow: rgba(225, 29, 72, 0.28);
 
   /* Semantic status palette */
-  --critical-bg: #fef2f2;
-  --critical-ink: #991b1b;
-  --critical-border: #fca5a5;
+  --critical-bg: #fff1f2;
+  --critical-ink: #be123c;
+  --critical-border: #fda4af;
 
   --urgent-bg: #fff7ed;
   --urgent-ink: #9a3412;
   --urgent-border: #fdba74;
 
-  --normal-bg: #f0fdfa;
-  --normal-ink: #115e59;
-  --normal-border: #99f6e4;
+  --normal-bg: #eff6ff;
+  --normal-ink: #1e40af;
+  --normal-border: #bfdbfe;
 
-  --success-bg: #f0fdf4;
-  --success-ink: #166534;
-  --success-border: #86efac;
+  --success-bg: #ecfdf5;
+  --success-ink: #065f46;
+  --success-border: #6ee7b7;
 
   --warn-bg: #fffbeb;
   --warn-ink: #92400e;
   --warn-border: #fcd34d;
 
-  --neutral-bg: #f3f4f6;
-  --neutral-ink: #374151;
-  --neutral-border: #d1d5db;
+  --neutral-bg: #eef2f7;
+  --neutral-ink: #334155;
+  --neutral-border: #cbd5e1;
 
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -59,11 +71,11 @@
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
-  --text-3xl: clamp(2rem, 4.2vw, 3rem);
+  --text-3xl: clamp(2.15rem, 4.4vw, 3.25rem);
 
-  --leading-tight: 1.18;
-  --leading-snug: 1.35;
-  --leading-normal: 1.55;
+  --leading-tight: 1.12;
+  --leading-snug: 1.32;
+  --leading-normal: 1.58;
 
   /* Layout & Spacing */
   --wrap-max: 1200px;
@@ -79,26 +91,96 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Radii (soft scale) */
+  /* Radii — crisp engineered geometry */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-pill: 999px;
+  --radius-btn: 2px 14px 2px 14px;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(20, 24, 31, 0.05);
-  --shadow-sm: 0 2px 8px rgba(20, 24, 31, 0.06);
-  --shadow-md: 0 10px 28px rgba(20, 24, 31, 0.10);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.12);
 
   /* Focus ring */
-  --focus-ring: 0 0 0 3px rgba(185, 28, 28, 0.28);
+  --focus-ring: 0 0 0 3px var(--accent-glow);
 
   /* Motion */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t-fast: 140ms;
-  --t-base: 220ms;
-  --t-enter: 420ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 150ms;
+  --t-base: 240ms;
+  --t-enter: 460ms;
 
   /* Controls */
   --tap-min: 44px;
+
+  /* Chart tokens */
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-tick: #415066;
+  --chart-supply: #0d9488;
+  --chart-track: #dce4f0;
+}
+
+/* Dark Theme — Deep Midnight Navy + Luminous Trust Blue + 120° Vitality Flare */
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-subtle: #17243b;
+  --surface-raised: #1a2842;
+  --header-bg: rgba(11, 18, 32, 0.88);
+  --border: #23334e;
+  --border-strong: #33496d;
+
+  --ink: #f1f5f9;
+  --ink-secondary: #a8b7cc;
+  --ink-muted: #8295b0;
+  --ink-inverse: #ffffff;
+
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-active: #1d4ed8;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --accent-glow: rgba(96, 165, 250, 0.35);
+
+  --flare: #fb7185;
+  --flare-hover: #f43f5e;
+  --flare-soft: rgba(251, 113, 133, 0.14);
+  --flare-border: rgba(251, 113, 133, 0.36);
+  --flare-glow: rgba(251, 113, 133, 0.34);
+
+  --critical-bg: rgba(244, 63, 94, 0.16);
+  --critical-ink: #fda4af;
+  --critical-border: rgba(251, 113, 133, 0.40);
+
+  --urgent-bg: rgba(249, 115, 22, 0.16);
+  --urgent-ink: #fdba74;
+  --urgent-border: rgba(251, 146, 60, 0.38);
+
+  --normal-bg: rgba(59, 130, 246, 0.16);
+  --normal-ink: #93c5fd;
+  --normal-border: rgba(96, 165, 250, 0.38);
+
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --success-ink: #6ee7b7;
+  --success-border: rgba(52, 211, 153, 0.38);
+
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-ink: #fcd34d;
+  --warn-border: rgba(251, 191, 36, 0.38);
+
+  --neutral-bg: #1b2942;
+  --neutral-ink: #cbd5e1;
+  --neutral-border: #33496d;
+
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --shadow-sm: 0 6px 18px rgba(2, 6, 23, 0.42);
+  --shadow-md: 0 18px 40px rgba(2, 6, 23, 0.55);
+
+  --chart-grid: rgba(148, 163, 184, 0.14);
+  --chart-tick: #a8b7cc;
+  --chart-supply: #2dd4bf;
+  --chart-track: #23334e;
 }
