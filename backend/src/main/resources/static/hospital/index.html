@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Hospital workspace on DonorNexa: post emergency blood requests, review ranked matched donors, reveal contacts after acceptance, and record completed donations.">
+  <meta name="theme-color" content="#b91c1c">
+  <title>Hospital Workspace — DonorNexa</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/hospital.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">DN</span>
+        <span>DonorNexa</span>
+      </a>
+      <nav class="nav-actions" aria-label="Account navigation">
+        <div class="nav-user">
+          <span id="nav-user-role" class="badge badge-normal">HOSPITAL</span>
+          <span id="nav-user-email" class="nav-user-email">Loading…</span>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="wrap dashboard-shell" data-enter>
+      <div class="dashboard-head">
+        <div>
+          <h1 id="hospital-title">Hospital workspace</h1>
+          <p id="hospital-subtitle" class="muted">Create blood requests, review ranked eligible matches, and record completed donations.</p>
+        </div>
+        <div class="table-actions">
+          <a class="btn btn-secondary btn-sm" href="/api/hospitals/me/licence">Download licence PDF</a>
+          <button id="refresh-hospital-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <div id="verification-banner" class="banner hidden" role="status"></div>
+      <div id="hospital-banner" class="banner hidden" role="alert"></div>
+
+      <section class="summary-grid" aria-label="Hospital summary">
+        <article class="stat-card">
+          <p class="stat-label">Verification status</p>
+          <p id="summary-status" class="stat-value">—</p>
+          <p id="summary-licence" class="stat-note">Licence: —</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Trust score</p>
+          <p id="summary-trust" class="stat-value tabular">—</p>
+          <p class="stat-note">Repeated cancellations lower trust</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Open blood requests</p>
+          <p id="summary-open-requests" class="stat-value tabular">0</p>
+          <p class="stat-note">Max 3 simultaneous Critical requests</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Units in stock</p>
+          <p id="summary-inventory-total" class="stat-value tabular">0</p>
+          <p class="stat-note">Credited automatically on completion</p>
+        </article>
+      </section>
+
+      <section class="card" aria-labelledby="inventory-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="inventory-heading">Hospital blood inventory</h2>
+            <p class="card-subtitle">Updated automatically whenever a matched donation is marked completed.</p>
+          </div>
+        </div>
+        <div id="inventory-grid" class="inventory-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="create-request-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="create-request-heading">Create blood request</h2>
+            <p class="card-subtitle">Eligible compatible donors are ranked and notified immediately upon submission.</p>
+          </div>
+        </div>
+
+        <form id="create-request-form" class="form-stack" novalidate>
+          <div id="create-request-banner" class="banner hidden" role="alert"></div>
+
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label for="req-blood-group">Blood group</label>
+              <select id="req-blood-group" name="bloodGroup" required data-error-target="req-blood-group-error">
+                <option value="">Select blood group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+              <span id="req-blood-group-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="req-units">Units needed</label>
+              <input id="req-units" name="unitsNeeded" type="number" min="1" max="50" value="1" required
+                     data-error-target="req-units-error">
+              <span id="req-units-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="req-urgency">Urgency</label>
+              <select id="req-urgency" name="urgency" required data-error-target="req-urgency-error">
+                <option value="NORMAL">Normal</option>
+                <option value="URGENT">Urgent</option>
+                <option value="CRITICAL">Critical</option>
+              </select>
+              <span id="req-urgency-error" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="req-required-by">Required by (date &amp; time)</label>
+              <input id="req-required-by" name="requiredBy" type="datetime-local" required
+                     data-error-target="req-required-by-error">
+              <span class="field-hint">Must be in the future. Requests auto-expire past this deadline.</span>
+              <span id="req-required-by-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="req-ward">Ward / Department (optional)</label>
+              <input id="req-ward" name="ward" type="text" maxlength="100" placeholder="ICU Ward 2"
+                     data-error-target="req-ward-error">
+              <span class="field-hint">Never shown on the public board.</span>
+              <span id="req-ward-error" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="req-notes">Clinical notes (optional)</label>
+            <textarea id="req-notes" name="notes" maxlength="2000" placeholder="Internal coordination notes for matched donors"
+                      data-error-target="req-notes-error"></textarea>
+            <span id="req-notes-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div>
+            <button id="create-request-btn" type="submit" class="btn btn-primary">Create blood request</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="split-grid split-grid-2">
+        <section class="card" aria-labelledby="requests-list-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="requests-list-heading">Hospital blood requests</h2>
+              <p class="card-subtitle">Select any request to inspect ranked matched donors.</p>
+            </div>
+          </div>
+          <div id="requests-table-container">
+            <div class="empty-state">
+              <p>Loading requests…</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="matches-panel-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="matches-panel-heading">Matched donors</h2>
+              <p id="selected-request-subtitle" class="card-subtitle">Select a request on the left to view its ranked donors.</p>
+            </div>
+          </div>
+          <div id="hospital-matches-container" class="form-stack" aria-live="polite">
+            <div class="empty-state">
+              <p>No request selected.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>DonorNexa — Hospital Workspace</p>
+      <a href="/">Public emergency board</a>
+    </div>
+  </footer>
+</body>
+</html>

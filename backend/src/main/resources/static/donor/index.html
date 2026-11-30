@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Donor workspace on DonorNexa: manage availability, respond to matched blood requests, update profile, and view donation history.">
+  <meta name="theme-color" content="#b91c1c">
+  <title>Donor Workspace — DonorNexa</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="/js/validation.js"></script>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/donor.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">DN</span>
+        <span>DonorNexa</span>
+      </a>
+      <nav class="nav-actions" aria-label="Account navigation">
+        <div class="nav-user">
+          <span id="nav-user-role" class="badge badge-normal">DONOR</span>
+          <span id="nav-user-email" class="nav-user-email">Loading…</span>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="wrap dashboard-shell" data-enter>
+      <div class="dashboard-head">
+        <div>
+          <h1 id="donor-greeting">Donor workspace</h1>
+          <p class="muted">Respond to hospital blood-request matches, keep your availability current, and track your eligibility.</p>
+        </div>
+        <div class="table-actions">
+          <button id="toggle-availability-btn" type="button" class="btn btn-secondary" disabled>
+            Checking availability…
+          </button>
+        </div>
+      </div>
+
+      <div id="donor-banner" class="banner hidden" role="alert"></div>
+
+      <section class="summary-grid" aria-label="Donor status summary">
+        <article class="stat-card">
+          <p class="stat-label">Blood group &amp; city</p>
+          <p id="summary-blood-city" class="stat-value">—</p>
+          <p id="summary-availability" class="stat-note">Loading status…</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Last donation date</p>
+          <p id="summary-last-donation" class="stat-value tabular">—</p>
+          <p class="stat-note">Updated automatically on completion</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Donation eligibility</p>
+          <p id="summary-eligibility" class="stat-value tabular">—</p>
+          <p id="summary-eligibility-note" class="stat-note">Cooldown tracked by system policy</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Completed donations</p>
+          <p id="summary-donations-count" class="stat-value tabular">0</p>
+          <div id="summary-badges" class="badge-row" style="margin-top: 0.4rem;"></div>
+        </article>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Donor sections">
+        <button id="tab-matches" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-matches">
+          Matched requests
+        </button>
+        <button id="tab-profile" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-profile">
+          Profile &amp; photo
+        </button>
+        <button id="tab-history" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-history">
+          Donation history
+        </button>
+      </div>
+
+      <!-- Panel 1: Matched Requests -->
+      <section id="panel-matches" class="card" role="tabpanel" aria-labelledby="tab-matches">
+        <div class="card-header">
+          <div>
+            <h2>Matched blood requests</h2>
+            <p class="card-subtitle">Your contact number stays hidden until you accept a request.</p>
+          </div>
+          <button id="refresh-matches-btn" type="button" class="btn btn-secondary btn-sm">Refresh matches</button>
+        </div>
+        <div id="matches-list" class="form-stack" aria-live="polite">
+          <div class="empty-state">
+            <p>Loading matched requests…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Profile & Photo -->
+      <section id="panel-profile" class="card hidden" role="tabpanel" aria-labelledby="tab-profile">
+        <div class="card-header">
+          <div>
+            <h2>Profile &amp; photo</h2>
+            <p class="card-subtitle">Keep your city, weight, and contact details accurate for emergency matching.</p>
+          </div>
+        </div>
+
+        <div class="profile-photo-row">
+          <div id="donor-avatar" class="avatar-frame" aria-label="Profile photo preview">DN</div>
+          <form id="photo-upload-form" class="form-stack" style="flex: 1 1 260px;" enctype="multipart/form-data" novalidate>
+            <div class="field">
+              <label for="donor-photo-input">Profile photo (JPG or PNG, max 2 MB)</label>
+              <input id="donor-photo-input" name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                     data-error-target="donor-photo-error">
+              <span id="donor-photo-error" class="field-error" aria-live="polite"></span>
+            </div>
+            <div>
+              <button id="photo-upload-btn" type="submit" class="btn btn-secondary btn-sm">Upload photo</button>
+            </div>
+          </form>
+        </div>
+
+        <form id="profile-edit-form" class="form-stack" novalidate>
+          <div id="profile-banner" class="banner hidden" role="alert"></div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="edit-name">Full name</label>
+              <input id="edit-name" name="name" type="text" maxlength="150" required data-error-target="edit-name-error">
+              <span id="edit-name-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="edit-blood">Blood group</label>
+              <select id="edit-blood" name="bloodGroup" required data-error-target="edit-blood-error">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+              <span id="edit-blood-error" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="edit-city">City</label>
+              <select id="edit-city" name="cityId" required data-error-target="edit-city-error"></select>
+              <span id="edit-city-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="edit-phone">Mobile number</label>
+              <input id="edit-phone" name="phone" type="text" placeholder="0300-1234567" required data-error-target="edit-phone-error">
+              <span id="edit-phone-error" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label for="edit-dob">Date of birth</label>
+              <input id="edit-dob" name="dateOfBirth" type="date" required data-error-target="edit-dob-error">
+              <span id="edit-dob-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="edit-weight">Weight (kg)</label>
+              <input id="edit-weight" name="weightKg" type="number" step="0.1" min="50" max="250" required data-error-target="edit-weight-error">
+              <span id="edit-weight-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="edit-cnic">CNIC (optional)</label>
+              <input id="edit-cnic" name="cnic" type="text" placeholder="35202-1234567-1" data-error-target="edit-cnic-error">
+              <span id="edit-cnic-error" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="field-checkbox">
+            <input id="edit-available" name="available" type="checkbox">
+            <label for="edit-available">Available for emergency blood-request matches</label>
+          </div>
+
+          <div>
+            <button id="profile-save-btn" type="submit" class="btn btn-primary">Save profile changes</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Panel 3: Donation History -->
+      <section id="panel-history" class="card hidden" role="tabpanel" aria-labelledby="tab-history">
+        <div class="card-header">
+          <div>
+            <h2>Donation history &amp; badges</h2>
+            <p class="card-subtitle">Milestones are awarded automatically at your 1st, 5th, and 10th verified donations.</p>
+          </div>
+          <div id="history-badges" class="badge-row"></div>
+        </div>
+
+        <div id="history-container">
+          <div class="empty-state">
+            <p>Loading donation history…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>DonorNexa — Donor Workspace</p>
+      <a href="/">Public emergency board</a>
+    </div>
+  </footer>
+</body>
+</html>
