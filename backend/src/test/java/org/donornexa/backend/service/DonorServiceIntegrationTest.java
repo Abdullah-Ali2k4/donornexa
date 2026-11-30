@@ -7,6 +7,7 @@ import org.donornexa.backend.repository.DonorRepository;
 import org.donornexa.backend.repository.CityRepository;
 import org.donornexa.backend.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +39,7 @@ class DonorServiceIntegrationTest {
     @Autowired
     private CityRepository cityRepository;
 
+    @BeforeEach
     @AfterEach
     void tearDown() {
         donorRepository.deleteAll();

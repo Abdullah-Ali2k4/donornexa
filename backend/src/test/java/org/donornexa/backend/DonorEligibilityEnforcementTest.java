@@ -10,6 +10,7 @@ import org.donornexa.backend.repository.DonorRepository;
 import org.donornexa.backend.service.DonorEligibilityService;
 import org.donornexa.backend.service.DonorService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -61,6 +62,7 @@ class DonorEligibilityEnforcementTest {
     @LocalServerPort private int port;
 
     // No outer test transaction: assertions observe actual committed/rolled-back data.
+    @BeforeEach
     @AfterEach
     void cleanUp() {
         jdbc.update("DELETE FROM users");

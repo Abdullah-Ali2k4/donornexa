@@ -4,6 +4,7 @@ import org.donornexa.backend.repository.CityRepository;
 import org.donornexa.backend.repository.UserRepository;
 import org.donornexa.backend.validation.InputPatterns;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -40,6 +41,7 @@ class DonorValidationApiTest {
     private SessionClient client;
     private final JsonMapper mapper = JsonMapper.builder().build();
 
+    @BeforeEach
     @AfterEach
     void cleanUp() {
         jdbc.update("DELETE FROM users");
