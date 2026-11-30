@@ -1,0 +1,104 @@
+/* DonorNexa Design Tokens — 100% hand-written CSS3 custom properties.
+ * Clinical-civic palette: warm crisp off-white canvas, deep slate ink,
+ * clinical blood-crimson brand accent, semantic status tokens. Zero violet/lavender.
+ */
+:root {
+  /* Surfaces */
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-subtle: #f3f1ec;
+  --surface-raised: #ffffff;
+  --border: #e5e2dc;
+  --border-strong: #cfc9be;
+
+  /* Ink */
+  --ink: #14181f;
+  --ink-secondary: #4a5362;
+  --ink-muted: #646e7d;
+  --ink-inverse: #ffffff;
+
+  /* Brand accent (clinical crimson) */
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
+  --accent-active: #7f1d1d;
+  --accent-soft: #fef2f2;
+  --accent-border: #fecaca;
+
+  /* Semantic status palette */
+  --critical-bg: #fef2f2;
+  --critical-ink: #991b1b;
+  --critical-border: #fca5a5;
+
+  --urgent-bg: #fff7ed;
+  --urgent-ink: #9a3412;
+  --urgent-border: #fdba74;
+
+  --normal-bg: #f0fdfa;
+  --normal-ink: #115e59;
+  --normal-border: #99f6e4;
+
+  --success-bg: #f0fdf4;
+  --success-ink: #166534;
+  --success-border: #86efac;
+
+  --warn-bg: #fffbeb;
+  --warn-ink: #92400e;
+  --warn-border: #fcd34d;
+
+  --neutral-bg: #f3f4f6;
+  --neutral-ink: #374151;
+  --neutral-border: #d1d5db;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(2rem, 4.2vw, 3rem);
+
+  --leading-tight: 1.18;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  /* Layout & Spacing */
+  --wrap-max: 1200px;
+  --gutter: clamp(1rem, 3vw, 2rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii (soft scale) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(20, 24, 31, 0.05);
+  --shadow-sm: 0 2px 8px rgba(20, 24, 31, 0.06);
+  --shadow-md: 0 10px 28px rgba(20, 24, 31, 0.10);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 3px rgba(185, 28, 28, 0.28);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-enter: 420ms;
+
+  /* Controls */
+  --tap-min: 44px;
+}
