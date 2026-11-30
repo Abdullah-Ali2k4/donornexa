@@ -69,7 +69,13 @@
       const remainingMs = entry.initialRemainingMs - (nowMono - entry.syncedAtMono);
       if (remainingMs <= 0) {
         if (entry.cardNode && entry.cardNode.parentNode) {
-          entry.cardNode.parentNode.removeChild(entry.cardNode);
+          const dyingCard = entry.cardNode;
+          dyingCard.classList.add("emergency-item-expiring");
+          window.setTimeout(function () {
+            if (dyingCard.parentNode) {
+              dyingCard.parentNode.removeChild(dyingCard);
+            }
+          }, 220);
         }
         removed += 1;
         return false;
@@ -89,7 +95,7 @@
         }
       }
       if (!activeEntries.length) {
-        renderEmptyBoard();
+        window.setTimeout(renderEmptyBoard, 230);
       }
     }
   }
@@ -114,7 +120,7 @@
       ui.setText("stat-donors", stats.registeredDonors);
       ui.setText("stat-fulfilled", stats.unitsFulfilled);
 
-      // Timezone-safe countdown base: use ISO-8601 instant delta against serverNow + monotonic clock.
+      // Timezone-safe countdown base: ISO-8601 instant delta against serverNow + monotonic clock.
       const serverNowMs = Date.parse(stats.serverNow);
       const syncedAtMono = performance.now();
 
@@ -150,11 +156,25 @@
     }
   }
 
+  function wireProtocolMotionToggle() {
+    const btn = document.getElementById("protocol-motion-btn");
+    const wrap = document.getElementById("protocol-track-wrap");
+    if (!btn || !wrap) {
+      return;
+    }
+    btn.addEventListener("click", function () {
+      const paused = wrap.classList.toggle("protocol-paused");
+      btn.setAttribute("aria-pressed", String(paused));
+      btn.textContent = paused ? "Resume flow" : "Pause flow";
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     const refreshBtn = document.getElementById("refresh-board-btn");
     if (refreshBtn) {
       refreshBtn.addEventListener("click", loadPublicBoard);
     }
+    wireProtocolMotionToggle();
 
     loadPublicBoard();
     timerHandle = window.setInterval(tickCountdowns, 1000);

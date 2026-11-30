@@ -10,6 +10,22 @@
   let weeklyChart = null;
   let demandSupplyChart = null;
   let fulfilmentChart = null;
+  let lastWeeklyData = null;
+  let lastDemandSupplyData = null;
+  let lastFulfilmentData = null;
+
+  function chartPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      accent: cs.getPropertyValue("--accent").trim() || "#1d4ed8",
+      flare: cs.getPropertyValue("--flare").trim() || "#e11d48",
+      supply: cs.getPropertyValue("--chart-supply").trim() || "#0d9488",
+      success: cs.getPropertyValue("--success-ink").trim() || "#065f46",
+      track: cs.getPropertyValue("--chart-track").trim() || "#dce4f0",
+      grid: cs.getPropertyValue("--chart-grid").trim() || "rgba(15, 23, 42, 0.08)",
+      tick: cs.getPropertyValue("--chart-tick").trim() || "#415066"
+    };
+  }
 
   // Explorer state with race-safety (AbortController + monotonic sequence number).
   const explorerState = {
@@ -50,10 +66,12 @@
   }
 
   function renderWeeklyChart(data) {
+    lastWeeklyData = data;
     ui.setText("chart-weekly-meta", (data.totalRequests || 0) + " requests (" + data.from + " to " + data.to + ")");
     if (typeof window.Chart !== "function") {
       return;
     }
+    const p = chartPalette();
     const labels = (data.weeks || []).map(function (w) { return w.weekStart; });
     const counts = (data.weeks || []).map(function (w) { return w.requestCount; });
     const ctx = document.getElementById("chart-requests-weekly").getContext("2d");
@@ -69,12 +87,14 @@
           {
             label: "Requests created",
             data: counts,
-            borderColor: "#b91c1c",
-            backgroundColor: "rgba(185, 28, 28, 0.10)",
-            borderWidth: 2,
+            borderColor: p.accent,
+            backgroundColor: "rgba(59, 130, 246, 0.14)",
+            pointBackgroundColor: p.flare,
+            pointBorderColor: p.accent,
+            borderWidth: 2.2,
             fill: true,
-            tension: 0.2,
-            pointRadius: 3
+            tension: 0.25,
+            pointRadius: 3.5
           }
         ]
       },
@@ -83,10 +103,15 @@
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
+          x: {
+            ticks: { color: p.tick },
+            grid: { color: p.grid }
+          },
           y: {
             beginAtZero: true,
             suggestedMax: 4,
-            ticks: { precision: 0 }
+            ticks: { precision: 0, color: p.tick },
+            grid: { color: p.grid }
           }
         }
       }
@@ -94,17 +119,19 @@
   }
 
   function renderDemandSupplyChart(points) {
+    lastDemandSupplyData = points;
     const list = Array.isArray(points) ? points : [];
-    const totalDemand = list.reduce(function (sum, p) { return sum + Number(p.demandUnits || 0); }, 0);
-    const totalSupply = list.reduce(function (sum, p) { return sum + Number(p.supplyUnits || 0); }, 0);
+    const totalDemand = list.reduce(function (sum, pt) { return sum + Number(pt.demandUnits || 0); }, 0);
+    const totalSupply = list.reduce(function (sum, pt) { return sum + Number(pt.supplyUnits || 0); }, 0);
     ui.setText("chart-ds-meta", "Open demand: " + totalDemand + " units · Stock: " + totalSupply + " units");
 
     if (typeof window.Chart !== "function") {
       return;
     }
-    const labels = list.map(function (p) { return p.bloodGroup; });
-    const demand = list.map(function (p) { return p.demandUnits; });
-    const supply = list.map(function (p) { return p.supplyUnits; });
+    const p = chartPalette();
+    const labels = list.map(function (pt) { return pt.bloodGroup; });
+    const demand = list.map(function (pt) { return pt.demandUnits; });
+    const supply = list.map(function (pt) { return pt.supplyUnits; });
     const ctx = document.getElementById("chart-demand-supply").getContext("2d");
 
     if (demandSupplyChart) {
@@ -115,18 +142,26 @@
       data: {
         labels,
         datasets: [
-          { label: "Open demand", data: demand, backgroundColor: "#b91c1c", borderRadius: 4 },
-          { label: "In stock", data: supply, backgroundColor: "#0f766e", borderRadius: 4 }
+          { label: "Open demand", data: demand, backgroundColor: p.flare, borderRadius: 4 },
+          { label: "In stock", data: supply, backgroundColor: p.accent, borderRadius: 4 }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: p.tick } }
+        },
         scales: {
+          x: {
+            ticks: { color: p.tick },
+            grid: { color: p.grid }
+          },
           y: {
             beginAtZero: true,
             suggestedMax: 4,
-            ticks: { precision: 0 }
+            ticks: { precision: 0, color: p.tick },
+            grid: { color: p.grid }
           }
         }
       }
@@ -134,6 +169,7 @@
   }
 
   function renderFulfilmentChart(data) {
+    lastFulfilmentData = data;
     const emptyBox = document.getElementById("chart-fulfilment-empty");
     const stageBox = document.getElementById("chart-fulfilment-stage");
 
@@ -166,6 +202,7 @@
     if (typeof window.Chart !== "function") {
       return;
     }
+    const p = chartPalette();
     const ctx = document.getElementById("chart-fulfilment-rate").getContext("2d");
     if (fulfilmentChart) {
       fulfilmentChart.destroy();
@@ -177,7 +214,7 @@
         datasets: [
           {
             data: [completed, shortfall],
-            backgroundColor: ["#166534", "#e5e2dc"],
+            backgroundColor: [p.accent, p.track],
             borderWidth: 0
           }
         ]
@@ -185,10 +222,25 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "66%"
+        cutout: "66%",
+        plugins: {
+          legend: { labels: { color: p.tick } }
+        }
       }
     });
   }
+
+  window.addEventListener("dn:themechange", function () {
+    if (lastWeeklyData) {
+      renderWeeklyChart(lastWeeklyData);
+    }
+    if (lastDemandSupplyData) {
+      renderDemandSupplyChart(lastDemandSupplyData);
+    }
+    if (lastFulfilmentData) {
+      renderFulfilmentChart(lastFulfilmentData);
+    }
+  });
 
   async function loadCharts() {
     ui.clearBanner("admin-banner");

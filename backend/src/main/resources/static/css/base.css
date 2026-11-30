@@ -1,6 +1,7 @@
 /* DonorNexa Base Stylesheet — 100% hand-written mobile-first CSS3.
- * Covers reset, accessibility, .wrap edges, navigation, buttons, cards,
- * forms, badges, tables, dialogs, alerts, and motion rules.
+ * Covers reset, accessibility, .wrap equal edges, brand lockup, theme toggle,
+ * asymmetric precision-cut buttons (Option B), cards, forms, badges, tables,
+ * dialogs, alerts, and coherent motion sequences.
  */
 
 *,
@@ -26,6 +27,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   text-rendering: optimizeLegibility;
+  transition: background-color var(--t-base) var(--ease), color var(--t-base) var(--ease);
 }
 
 img,
@@ -71,9 +73,9 @@ a:hover {
   min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
-  background: var(--ink);
+  background: var(--accent);
   color: var(--ink-inverse);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   font-weight: 600;
   text-decoration: none;
   transition: top var(--t-fast) var(--ease);
@@ -126,15 +128,15 @@ main {
   display: none !important;
 }
 
-/* Typography */
+/* Typography — strict visual hierarchy */
 h1,
 h2,
 h3,
 h4 {
   margin: 0;
   color: var(--ink);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 h1 {
@@ -166,13 +168,14 @@ p {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 249, 247, 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  transition: background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
 }
 
 .nav-bar {
-  min-height: 68px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -184,30 +187,38 @@ p {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.65rem;
   min-height: var(--tap-min);
+  padding-inline: 0.25rem;
   text-decoration: none;
   color: var(--ink);
   font-weight: 800;
-  font-size: 1.125rem;
-  letter-spacing: -0.025em;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
 }
 
 .brand:hover {
   color: var(--ink);
 }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--ink-inverse);
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.9rem;
-  font-weight: 800;
+.brand-icon {
+  width: 34px;
+  height: 34px;
   flex: none;
+  transition: transform var(--t-base) var(--ease);
+}
+
+.brand:hover .brand-icon {
+  transform: scale(1.04);
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.brand-accent {
+  color: var(--accent);
 }
 
 .nav-actions {
@@ -215,6 +226,40 @@ p {
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0.45rem 0.75rem;
+  text-decoration: none;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  position: relative;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-base) var(--ease);
+}
+
+.nav-link:hover {
+  color: var(--ink);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
 }
 
 .nav-user {
@@ -233,18 +278,71 @@ p {
   white-space: nowrap;
 }
 
-/* Buttons — one coherent family, 44px tap targets, subtle step + press */
+/* Theme toggle button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--tap-min);
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px);
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Option B: Asymmetric Precision-Cut Buttons + Kinetic Arrow Track */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 0.55rem;
   min-height: var(--tap-min);
-  padding: 0.6rem 1.1rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  padding: 0.62rem 1.25rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid transparent;
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
@@ -253,34 +351,61 @@ p {
     background-color var(--t-fast) var(--ease),
     border-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease),
-    box-shadow var(--t-fast) var(--ease);
+    transform var(--t-fast) var(--ease-press),
+    box-shadow var(--t-base) var(--ease);
 }
 
 .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.52;
   cursor: not-allowed;
+}
+
+.btn-arrow {
+  display: inline-block;
+  transition: transform var(--t-base) var(--ease);
+}
+
+.btn:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
 }
 
 .btn-primary {
   background: var(--accent);
   color: var(--ink-inverse);
   border-color: var(--accent);
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--flare);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-base) var(--ease);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
   color: var(--ink-inverse);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: scaleX(1);
 }
 
 .btn-secondary {
@@ -289,10 +414,27 @@ p {
   border-color: var(--border-strong);
 }
 
+.btn-secondary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-base) var(--ease);
+}
+
 .btn-secondary:hover:not(:disabled) {
   background: var(--surface-subtle);
-  border-color: var(--ink-muted);
+  border-color: var(--accent);
   color: var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled)::after {
+  transform: scaleX(1);
 }
 
 .btn-ghost {
@@ -313,9 +455,9 @@ p {
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--flare);
   color: var(--ink-inverse);
-  border-color: var(--accent);
+  border-color: var(--flare);
 }
 
 .btn-success {
@@ -324,15 +466,21 @@ p {
   border-color: var(--success-ink);
 }
 
+[data-theme="dark"] .btn-success {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
 .btn-success:hover:not(:disabled) {
-  background: #14532d;
-  border-color: #14532d;
-  color: var(--ink-inverse);
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
 }
 
 .btn-sm {
   min-height: 44px;
-  padding: 0.45rem 0.85rem;
+  padding: 0.45rem 0.9rem;
   font-size: var(--text-sm);
 }
 
@@ -349,6 +497,7 @@ p {
   box-shadow: var(--shadow-xs);
   min-width: 0;
   max-width: 100%;
+  transition: background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
 }
 
 .card-interactive {
@@ -360,7 +509,7 @@ p {
 
 .card-interactive:hover {
   transform: translateY(-2px);
-  border-color: var(--border-strong);
+  border-color: var(--accent-border);
   box-shadow: var(--shadow-sm);
 }
 
@@ -431,11 +580,11 @@ p {
 }
 
 .badge-blood {
-  background: var(--ink);
+  background: var(--accent);
   color: var(--ink-inverse);
   font-size: var(--text-sm);
-  padding: 0.28rem 0.7rem;
-  border-radius: var(--radius-sm);
+  padding: 0.28rem 0.72rem;
+  border-radius: 2px 10px 2px 10px;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -445,6 +594,7 @@ p {
   padding: var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
   background: var(--surface);
   display: flex;
   align-items: flex-start;
@@ -458,24 +608,28 @@ p {
   background: var(--critical-bg);
   color: var(--critical-ink);
   border-color: var(--critical-border);
+  border-left-color: var(--flare);
 }
 
 .banner-success {
   background: var(--success-bg);
   color: var(--success-ink);
   border-color: var(--success-border);
+  border-left-color: var(--success-ink);
 }
 
 .banner-warn {
   background: var(--warn-bg);
   color: var(--warn-ink);
   border-color: var(--warn-border);
+  border-left-color: var(--warn-ink);
 }
 
 .banner-info {
   background: var(--surface-subtle);
   color: var(--ink);
   border-color: var(--border-strong);
+  border-left-color: var(--accent);
 }
 
 /* Forms */
@@ -534,7 +688,7 @@ p {
   background: var(--surface);
   color: var(--ink);
   font-size: var(--text-base);
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background-color var(--t-base) var(--ease);
 }
 
 .field textarea {
@@ -550,14 +704,14 @@ p {
 .field input:hover,
 .field select:hover,
 .field textarea:hover {
-  border-color: var(--ink-muted);
+  border-color: var(--accent);
 }
 
 .field input[aria-invalid="true"],
 .field select[aria-invalid="true"],
 .field textarea[aria-invalid="true"] {
-  border-color: var(--accent);
-  background: #fffafa;
+  border-color: var(--flare);
+  background: var(--critical-bg);
 }
 
 .field-hint {
@@ -601,14 +755,14 @@ p {
   min-height: var(--tap-min);
   padding: 0.6rem 1rem;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2.5px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  transition: color var(--t-fast) var(--ease), border-color var(--t-base) var(--ease);
 }
 
 .tab-btn:hover {
@@ -659,7 +813,7 @@ p {
 }
 
 .data-table tbody tr:hover {
-  background: #fbfaf8;
+  background: var(--surface-subtle);
 }
 
 .sort-btn {
@@ -721,19 +875,35 @@ p {
   font-size: var(--text-sm);
 }
 
-/* Accessible Dialog Modal */
+/* Accessible Dialog Modal with coherent entrance */
+@keyframes dn-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 dialog.dn-dialog {
   width: min(480px, calc(100vw - 2rem));
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-md);
 }
 
+dialog.dn-dialog[open] {
+  animation: dn-dialog-in var(--t-base) var(--ease) both;
+}
+
 dialog.dn-dialog::backdrop {
-  background: rgba(20, 24, 31, 0.48);
+  background: rgba(11, 18, 32, 0.56);
+  backdrop-filter: blur(2px);
 }
 
 .dn-dialog-body {
@@ -767,22 +937,30 @@ dialog.dn-dialog::backdrop {
 .toast {
   pointer-events: auto;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border-strong);
   background: var(--ink);
   color: var(--ink-inverse);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: var(--shadow-md);
+  animation: dn-dialog-in var(--t-base) var(--ease) both;
+}
+
+[data-theme="dark"] .toast {
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 
 .toast-error {
-  background: var(--critical-ink);
-  border-color: var(--critical-border);
+  background: var(--flare);
+  color: #ffffff;
+  border-color: var(--flare-border);
 }
 
 .toast-success {
-  background: var(--success-ink);
+  background: #065f46;
+  color: #ffffff;
   border-color: var(--success-border);
 }
 
@@ -811,11 +989,11 @@ dialog.dn-dialog::backdrop {
   flex-wrap: wrap;
 }
 
-/* One-time subtle hero entrance (design-taste-frontend Rule 5) */
-@keyframes dn-enter {
+/* Coherent Hero Entrance Frame Sequence (--seq: 1..6) */
+@keyframes dn-frame-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -824,7 +1002,12 @@ dialog.dn-dialog::backdrop {
 }
 
 [data-enter] {
-  animation: dn-enter var(--t-enter) var(--ease) both;
+  animation: dn-frame-enter var(--t-enter) var(--ease) both;
+}
+
+[data-seq] {
+  animation: dn-frame-enter var(--t-enter) var(--ease) both;
+  animation-delay: calc(var(--seq, 0) * 65ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
