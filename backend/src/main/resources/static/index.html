@@ -7,12 +7,16 @@
   <meta name="site-kind" content="software">
   <meta name="description" content="DonorNexa connects verified hospitals with eligible blood donors across Pakistan with privacy-protected matching and live emergency status.">
   <meta name="theme-color" content="#1d4ed8">
-  <title>DonorNexa — Emergency Blood-Donor Coordination</title>
+  <title>DonorNexa: Emergency Blood-Donor Coordination</title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600;700&family=Geist:wght@400;500;600;700&family=Onest:wght@500;600;700;800&display=swap">
   <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages.css">
+  <script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <script defer src="/js/api.js"></script>
   <script defer src="/js/ui.js"></script>
   <script defer src="/js/public.js"></script>
@@ -32,6 +36,7 @@
         <span class="brand-wordmark">Donor<span class="brand-accent">Nexa</span></span>
       </a>
       <nav class="nav-actions" aria-label="Primary navigation">
+        <a class="nav-link" href="#active-emergencies">Emergencies</a>
         <a class="nav-link" href="#the-protocol">The Protocol</a>
         <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -42,73 +47,102 @@
           </svg>
           <span data-theme-label>Dark</span>
         </button>
-        <a class="btn btn-secondary" href="/login">Sign in</a>
-        <a class="btn btn-primary" href="/register">Register <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary" href="/login">
+          <i data-lucide="log-in" aria-hidden="true"></i>
+          <span>Sign in</span>
+        </a>
+        <a class="btn btn-primary" href="/register">
+          <i data-lucide="user-plus" aria-hidden="true"></i>
+          <span>Register</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
       </nav>
     </div>
   </header>
 
   <main id="main-content">
     <section class="hero-section" aria-labelledby="hero-heading">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <div class="telemetry-bar" data-seq style="--seq: 1">
-            <span class="telemetry-dot" aria-hidden="true"></span>
-            <span class="telemetry-tag">LIVE NETWORK</span>
-            <span class="telemetry-sep" aria-hidden="true">|</span>
-            <span class="telemetry-detail">Verified hospitals · Phones locked until accept</span>
-          </div>
-
-          <h1 id="hero-heading" data-seq style="--seq: 2">
+      <div class="wrap">
+        <div class="hero-centered">
+          <h1 id="hero-heading" data-seq style="--seq: 1">
             Right blood. Verified hospital. <span class="hero-title-flare">Zero panic.</span>
           </h1>
 
-          <p class="hero-lead" data-seq style="--seq: 3">
-            No frantic WhatsApp forwards, no duplicate calls, and no leaked phone numbers. DonorNexa routes verified hospital blood requests directly to medically eligible donors — ranked fairly by blood group, city, and readiness.
+          <p class="hero-lead" data-seq style="--seq: 2">
+            No frantic WhatsApp forwards, no duplicate calls, and no leaked phone numbers. DonorNexa routes verified hospital blood requests directly to medically eligible donors, ranked fairly by blood group, city, and readiness.
           </p>
 
-          <div class="hero-actions" data-seq style="--seq: 4">
-            <a class="btn btn-primary" href="/register">Become a donor <span class="btn-arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn-secondary" href="/register?role=hospital">Register hospital</a>
+          <div class="hero-actions" data-seq style="--seq: 3">
+            <a class="btn btn-primary" href="/register">
+              <i data-lucide="heart-pulse" aria-hidden="true"></i>
+              <span>Become a donor</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn-secondary" href="/register?role=hospital">
+              <i data-lucide="building-2" aria-hidden="true"></i>
+              <span>Register hospital</span>
+            </a>
           </div>
 
-          <div class="stats-strip" aria-label="Live network statistics" data-seq style="--seq: 5">
+          <div class="stats-strip" aria-label="Live network statistics" data-seq style="--seq: 4">
             <article class="stat-card">
               <p class="stat-label">Active requests</p>
-              <p id="stat-active" class="stat-value tabular">—</p>
-              <p class="stat-note">Open &amp; within deadline</p>
+              <p id="stat-active" class="stat-value tabular">0</p>
+              <p class="stat-note">Open and within deadline</p>
             </article>
             <article class="stat-card">
               <p class="stat-label">Registered donors</p>
-              <p id="stat-donors" class="stat-value tabular">—</p>
+              <p id="stat-donors" class="stat-value tabular">0</p>
               <p class="stat-note">Active donor accounts</p>
             </article>
             <article class="stat-card">
               <p class="stat-label">Units fulfilled</p>
-              <p id="stat-fulfilled" class="stat-value tabular">—</p>
+              <p id="stat-fulfilled" class="stat-value tabular">0</p>
               <p class="stat-note">Verified donations</p>
             </article>
           </div>
-          <p id="stats-sync-note" class="field-hint tabular" aria-live="polite" data-seq style="--seq: 6">Loading live statistics…</p>
         </div>
+      </div>
+    </section>
 
-        <section class="card board-panel" aria-labelledby="board-heading" data-seq style="--seq: 4">
-          <div class="board-meta">
-            <div>
-              <h2 id="board-heading">Active emergencies</h2>
-              <p class="card-subtitle">Blood group, city, urgency, and time remaining only — patient names and phones never leave the hospital boundary.</p>
+    <section id="active-emergencies" class="emergencies-section" aria-labelledby="board-heading">
+      <div class="wrap">
+        <div class="accordion-card" data-seq style="--seq: 5">
+          <div class="accordion-header">
+            <button id="emergencies-accordion-btn" type="button" class="accordion-trigger" aria-expanded="true" aria-controls="emergencies-accordion-body">
+              <span class="accordion-chevron" aria-hidden="true">
+                <i data-lucide="chevron-down"></i>
+              </span>
+              <div>
+                <div class="accordion-title-row">
+                  <h2 id="board-heading">Active emergencies</h2>
+                  <span id="emergencies-count-tag" class="accordion-count tabular">0 open</span>
+                </div>
+                <p class="card-subtitle">Blood group, city, urgency, and time remaining only. Patient names and phone numbers never leave the hospital boundary.</p>
+              </div>
+            </button>
+
+            <div class="accordion-controls">
+              <button id="refresh-board-btn" type="button" class="btn btn-secondary btn-sm">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                <span>Refresh board</span>
+              </button>
             </div>
-            <button id="refresh-board-btn" type="button" class="btn btn-secondary btn-sm">Refresh board</button>
           </div>
 
-          <div id="public-error-banner" class="banner banner-error hidden" role="alert"></div>
-
-          <div id="emergencies-list" class="emergency-list" aria-live="polite">
-            <div class="empty-state">
-              <p>Loading active emergencies…</p>
+          <div id="emergencies-accordion-body" class="accordion-body-wrap" data-collapsed="false">
+            <div class="accordion-body-inner">
+              <div class="accordion-content">
+                <div id="public-error-banner" class="banner banner-error hidden" role="alert" style="margin-bottom: 1rem;"></div>
+                <div id="emergencies-list" class="emergency-grid" aria-live="polite">
+                  <div class="empty-state">
+                    <p>Loading active emergencies…</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
     </section>
 
@@ -118,10 +152,11 @@
           <div class="protocol-head-copy">
             <span class="protocol-kicker">The Protocol</span>
             <h2 id="protocol-heading">Four safeguards from emergency to delivery</h2>
-            <p class="muted">Every request moves through strict verification, medical eligibility, concurrency locking, and audited release — so speed never compromises safety or donor trust.</p>
+            <p class="muted">Every request moves through licence verification, medical eligibility checks, concurrency locking, and audited contact release so speed never compromises safety or donor trust.</p>
           </div>
           <button id="protocol-motion-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
-            Pause flow
+            <i data-lucide="pause" aria-hidden="true"></i>
+            <span id="protocol-motion-label">Pause flow</span>
           </button>
         </div>
 
@@ -132,39 +167,35 @@
 
           <div class="protocol-grid">
             <article class="card card-interactive protocol-stage">
-              <div class="protocol-stage-top">
-                <span class="protocol-num">01</span>
-                <span class="protocol-tag">Verified Gate</span>
-              </div>
+              <span class="protocol-num">STEP 01</span>
+              <span class="protocol-tag">Verified Gate</span>
+              <span class="protocol-divider" aria-hidden="true"></span>
               <h3>Licence-checked hospital</h3>
               <p>Only admin-verified hospitals can open blood requests, capped at three simultaneous Critical requests to stop misuse.</p>
             </article>
 
             <article class="card card-interactive protocol-stage">
-              <div class="protocol-stage-top">
-                <span class="protocol-num">02</span>
-                <span class="protocol-tag">Smart Ranking</span>
-              </div>
+              <span class="protocol-num">STEP 02</span>
+              <span class="protocol-tag">Smart Ranking</span>
+              <span class="protocol-divider" aria-hidden="true"></span>
               <h3>Eligible donors matched</h3>
-              <p>Full ABO/Rh compatibility, age 18–60, weight ≥ 50 kg, availability, and cooldown are checked automatically before notifying top matches.</p>
+              <p>Full ABO/Rh compatibility, age 18 to 60, weight at least 50 kg, availability, and cooldown are checked before notifying top matches.</p>
             </article>
 
             <article class="card card-interactive protocol-stage">
-              <div class="protocol-stage-top">
-                <span class="protocol-num">03</span>
-                <span class="protocol-tag">Zero Over-Booking</span>
-              </div>
-              <h3>Transactional accept &amp; reveal</h3>
+              <span class="protocol-num">STEP 03</span>
+              <span class="protocol-tag">Zero Over-Booking</span>
+              <span class="protocol-divider" aria-hidden="true"></span>
+              <h3>Transactional accept and reveal</h3>
               <p>Row-level database locks prevent over-allocation. Donor phone numbers remain masked until acceptance, and every reveal is logged.</p>
             </article>
 
             <article class="card card-interactive protocol-stage">
-              <div class="protocol-stage-top">
-                <span class="protocol-num">04</span>
-                <span class="protocol-tag">Closed Loop</span>
-              </div>
-              <h3>Stock &amp; cooldown updated</h3>
-              <p>Confirming a donation credits hospital inventory, triggers the donor's next cooldown date, awards milestone badges, and updates live analytics.</p>
+              <span class="protocol-num">STEP 04</span>
+              <span class="protocol-tag">Closed Loop</span>
+              <span class="protocol-divider" aria-hidden="true"></span>
+              <h3>Stock and cooldown updated</h3>
+              <p>Confirming a donation credits hospital inventory, triggers the next cooldown date, awards milestone badges, and updates live analytics.</p>
             </article>
           </div>
         </div>
@@ -174,8 +205,9 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>DonorNexa — Connecting Donors. Bridging Lives. Saving Hope.</p>
+      <p>DonorNexa: Connecting Donors. Bridging Lives. Saving Hope.</p>
       <div class="footer-links">
+        <a href="#active-emergencies">Emergencies</a>
         <a href="#the-protocol">The Protocol</a>
         <a href="/login">Sign in</a>
         <a href="/register">Donor registration</a>

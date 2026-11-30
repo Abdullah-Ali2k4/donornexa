@@ -8,11 +8,19 @@
   let timerHandle = null;
   let resyncHandle = null;
 
+  function updateCountTag() {
+    const countTag = document.getElementById("emergencies-count-tag");
+    if (countTag) {
+      countTag.textContent = activeEntries.length + " open";
+    }
+  }
+
   function renderEmptyBoard() {
     const container = document.getElementById("emergencies-list");
     ui.clear(container);
+    updateCountTag();
     container.appendChild(
-      ui.el("div", { className: "empty-state" }, [
+      ui.el("div", { className: "empty-state", style: "grid-column: 1 / -1;" }, [
         ui.el("p", { text: "No active emergency blood requests right now." }),
         ui.el("p", { text: "New verified hospital requests appear here automatically with live countdowns." })
       ])
@@ -22,6 +30,7 @@
   function renderBoard() {
     const container = document.getElementById("emergencies-list");
     ui.clear(container);
+    updateCountTag();
 
     if (!activeEntries.length) {
       renderEmptyBoard();
@@ -87,6 +96,7 @@
     });
 
     if (removed > 0) {
+      updateCountTag();
       const activeStatNode = document.getElementById("stat-active");
       if (activeStatNode) {
         const current = parseInt(activeStatNode.textContent, 10);
@@ -102,7 +112,6 @@
 
   async function loadPublicBoard() {
     const refreshBtn = document.getElementById("refresh-board-btn");
-    const syncNote = document.getElementById("stats-sync-note");
     if (refreshBtn) {
       refreshBtn.disabled = true;
     }
@@ -144,9 +153,6 @@
         });
 
       renderBoard();
-      if (syncNote) {
-        syncNote.textContent = "Synced with server · " + ui.formatDateTime(stats.serverNow);
-      }
     } catch (err) {
       ui.showBanner("public-error-banner", err.message || "Could not load live board data.", "error");
     } finally {
@@ -156,8 +162,23 @@
     }
   }
 
+  function wireAccordion() {
+    const trigger = document.getElementById("emergencies-accordion-btn");
+    const body = document.getElementById("emergencies-accordion-body");
+    if (!trigger || !body) {
+      return;
+    }
+    trigger.addEventListener("click", function () {
+      const currentlyExpanded = trigger.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !currentlyExpanded;
+      trigger.setAttribute("aria-expanded", String(nextExpanded));
+      body.setAttribute("data-collapsed", String(!nextExpanded));
+    });
+  }
+
   function wireProtocolMotionToggle() {
     const btn = document.getElementById("protocol-motion-btn");
+    const label = document.getElementById("protocol-motion-label");
     const wrap = document.getElementById("protocol-track-wrap");
     if (!btn || !wrap) {
       return;
@@ -165,7 +186,19 @@
     btn.addEventListener("click", function () {
       const paused = wrap.classList.toggle("protocol-paused");
       btn.setAttribute("aria-pressed", String(paused));
-      btn.textContent = paused ? "Resume flow" : "Pause flow";
+      if (label) {
+        label.textContent = paused ? "Resume flow" : "Pause flow";
+      } else {
+        btn.textContent = paused ? "Resume flow" : "Pause flow";
+      }
+      const oldIcon = btn.querySelector("svg, [data-lucide]");
+      if (oldIcon) {
+        const nextIcon = ui.el("i", { "data-lucide": paused ? "play" : "pause", "aria-hidden": "true" });
+        oldIcon.replaceWith(nextIcon);
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
     });
   }
 
@@ -174,6 +207,7 @@
     if (refreshBtn) {
       refreshBtn.addEventListener("click", loadPublicBoard);
     }
+    wireAccordion();
     wireProtocolMotionToggle();
 
     loadPublicBoard();

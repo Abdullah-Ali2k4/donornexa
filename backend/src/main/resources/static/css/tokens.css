@@ -61,9 +61,10 @@
   --neutral-ink: #334155;
   --neutral-border: #cbd5e1;
 
-  /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography — Onest display + Geist UI + Geist Mono tabular */
+  --font-display: "Onest", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -96,7 +97,7 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-pill: 999px;
-  --radius-btn: 2px 14px 2px 14px;
+  --radius-btn: 8px;
 
   /* Elevation */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -120,22 +121,23 @@
   --chart-grid: rgba(15, 23, 42, 0.08);
   --chart-tick: #415066;
   --chart-supply: #0d9488;
+  --chart-fulfilled: #059669;
   --chart-track: #dce4f0;
 }
 
-/* Dark Theme — Deep Midnight Navy + Luminous Trust Blue + 120° Vitality Flare */
+/* Dark Theme — True Neutral Charcoal + Trust Cobalt Accent + Semantic Charts */
 [data-theme="dark"] {
-  --bg: #0b1220;
-  --surface: #111b2e;
-  --surface-subtle: #17243b;
-  --surface-raised: #1a2842;
-  --header-bg: rgba(11, 18, 32, 0.88);
-  --border: #23334e;
-  --border-strong: #33496d;
+  --bg: #0e0f12;
+  --surface: #16181d;
+  --surface-subtle: #1d2027;
+  --surface-raised: #242830;
+  --header-bg: rgba(14, 15, 18, 0.90);
+  --border: #2a2e37;
+  --border-strong: #3a3f4b;
 
-  --ink: #f1f5f9;
-  --ink-secondary: #a8b7cc;
-  --ink-muted: #8295b0;
+  --ink: #f3f4f6;
+  --ink-secondary: #adb5c2;
+  --ink-muted: #848c99;
   --ink-inverse: #ffffff;
 
   --accent: #3b82f6;
@@ -171,16 +173,17 @@
   --warn-ink: #fcd34d;
   --warn-border: rgba(251, 191, 36, 0.38);
 
-  --neutral-bg: #1b2942;
-  --neutral-ink: #cbd5e1;
-  --neutral-border: #33496d;
+  --neutral-bg: #20232a;
+  --neutral-ink: #d1d5db;
+  --neutral-border: #3a3f4b;
 
-  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.35);
-  --shadow-sm: 0 6px 18px rgba(2, 6, 23, 0.42);
-  --shadow-md: 0 18px 40px rgba(2, 6, 23, 0.55);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.38);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.58);
 
-  --chart-grid: rgba(148, 163, 184, 0.14);
-  --chart-tick: #a8b7cc;
+  --chart-grid: rgba(161, 169, 184, 0.12);
+  --chart-tick: #adb5c2;
   --chart-supply: #2dd4bf;
-  --chart-track: #23334e;
+  --chart-fulfilled: #10b981;
+  --chart-track: #2a2e37;
 }
