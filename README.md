@@ -73,16 +73,7 @@ These commands remove only the local H2 database files. The test suite uses in-m
 - [Security](docs/SECURITY.md)
 - [Query reference](docs/QUERIES.md)
 - [Frontend design](docs/DESIGN.md)
-
-## Team and contributions
-
-This summary follows the project Git history.
-
-| Team member | Contributions |
-|---|---|
-| Syed Abdullah Ali | Application foundation, core donor registration and profile work, eligibility rules, and error handling. |
-| Hamza Ali | Backend request, matching, hospital and admin workflows; frontend pages and dashboards; demo data, verification, and project documentation. |
-| Abdul Wali Dal | Donor self-service features and scheduled expiry of overdue requests. |
+- [Team contributions](docs/CONTRIBUTIONS.md)
 
 ## Stack and project limits
 
