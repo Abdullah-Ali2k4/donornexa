@@ -1,0 +1,45 @@
+%%{init: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f4f8fc","primaryTextColor":"#18324a","primaryBorderColor":"#94a9bd","lineColor":"#71869a","secondaryColor":"#eef5f5","tertiaryColor":"#ffffff","fontFamily":"Arial, sans-serif"}}}%%
+flowchart LR
+    guest["Guest"]
+    donor["Donor"]
+    hospital["Verified hospital"]
+    admin["Admin"]
+
+    browser["Browser<br/>HTML · CSS · JavaScript"]
+    controller["controller/<br/>HTTP routes · DTO validation"]
+    security["security/ · validation/"]
+    services["service/<br/>BloodRequestService<br/>MatchingService<br/>MatchResponseService<br/>RequestExpiryService<br/>DonationCompletionService<br/>ContactRevealService"]
+    scheduler["RequestExpiryScheduler"]
+    repo["repository/"]
+    db[("H2 file database<br/>./data/donornexa")]
+    flyway["Flyway V1–V12"]
+    view["v_request_fulfilment"]
+    trigger["H2 trigger<br/>trg_donations_after_insert"]
+    clock["Asia/Karachi clock"]
+    logs["logs/error.log"]
+
+    guest --> browser
+    donor --> browser
+    hospital --> browser
+    admin --> browser
+    browser --> controller
+    controller --> security
+    controller --> services
+    services --> repo
+    repo --> db
+    scheduler --> services
+    flyway --> db
+    db --> view
+    db --> trigger
+    trigger --> db
+    services -. "time rules" .-> clock
+    controller -. "errors" .-> logs
+
+    classDef actor fill:#f3f7fb,stroke:#9aafc1,color:#18324a
+    classDef app fill:#eaf3fb,stroke:#7f9cb5,color:#18324a
+    classDef data fill:#edf6f2,stroke:#88aa99,color:#183b2f
+    classDef aux fill:#fff8e9,stroke:#d1b475,color:#4a3a17
+    class guest,donor,hospital,admin actor
+    class browser,controller,security,services,scheduler app
+    class db,view,trigger data
+    class flyway,clock,logs aux
