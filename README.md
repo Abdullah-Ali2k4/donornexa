@@ -31,14 +31,29 @@ Hospitals must pass admin verification before they can create or manage requests
 
 ## Screenshots
 
-| Public page (light) | Public page (dark) | Emergency board |
-|---|---|---|
-| ![Public landing page in light mode](docs/screenshots/landing-light.png) | ![Public landing page in dark mode](docs/screenshots/landing-dark.png) | ![Emergency board in dark mode](docs/screenshots/landing-emergencies-dark.png) |
+### Public page (light)
 
-| Donor dashboard | Hospital dashboard | Admin dashboard |
-|---|---|---|
-| ![Donor dashboard in dark mode](docs/screenshots/donor-dark.png) | ![Hospital dashboard in dark mode](docs/screenshots/hospital-dark.png) | ![Admin dashboard in dark mode](docs/screenshots/admin-dark.png) |
+![Public landing page in light mode](docs/screenshots/landing-light.png)
 
+### Public page (dark)
+
+![Public landing page in dark mode](docs/screenshots/landing-dark.png)
+
+### Emergency board
+
+![Emergency board in dark mode](docs/screenshots/landing-emergencies-dark.png)
+
+### Donor dashboard
+
+![Donor dashboard in dark mode](docs/screenshots/donor-dark.png)
+
+### Hospital dashboard
+
+![Hospital dashboard in dark mode](docs/screenshots/hospital-dark.png)
+
+### Admin dashboard
+
+![Admin dashboard in dark mode](docs/screenshots/admin-dark.png)
 ## CEP requirements and evidence
 
 This table shows where the project addresses the CEP. “In code and tests” means the repository has implementation and automated checks for that area. It does not mean every non-functional target has been measured.
