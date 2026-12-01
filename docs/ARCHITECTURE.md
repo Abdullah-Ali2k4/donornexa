@@ -1,71 +1,86 @@
-# DonorNexa: Architecture
+# DonorNexa architecture
 
 ## Overview
 
-DonorNexa is a single Spring Boot application that serves both the static HTML/CSS/JS pages (from `src/main/resources/static/`) and the JSON REST API (under `/api/...`). The code follows three layers: **controller → service → repository**. Controllers handle HTTP, services hold the business rules and transactions, and repositories talk to the database. All data lives in one PostgreSQL 17 database running in Docker, and Flyway creates and evolves the schema from versioned SQL files in `src/main/resources/db/migration/`.
+DonorNexa runs as one Spring Boot application. It serves the web pages from the backend and handles the JSON API. Controllers handle HTTP. Services apply rules and transactions. Repositories read and write data through Spring Data JPA.
+
+The backend uses Java 21, Spring Boot 4.1.2, and an H2 file database. Flyway applies the SQL migrations in order. The normal server port is <code>9000</code>.
 
 ## Diagram
 
-![DonorNexa architecture: one Spring Boot app, three layers, one database](architecture.svg)
+![DonorNexa architecture diagram](architecture.svg)
 
+Editable Mermaid source: [architecture.mmd](architecture.mmd).
 
-## Layers
+## Repository layout
 
-| Layer | Folder | What it does | What it must never do |
-|---|---|---|---|
-| Config | `config/` | Security rules (login, session, CSRF, roles), scheduling setup | Contain business logic |
-| Controller | `controller/` | Map URLs, validate input, call **one** service method, return a DTO and status code | Use a repository directly, contain business rules, return an entity |
-| Service | `service/` | Apply business rules, own `@Transactional` boundaries, write audit rows | Know about HTTP (requests, responses, status codes) |
-| Repository | `repository/` | Spring Data JPA interfaces and queries | Contain business rules or call services |
-| Entity | `entity/` | One JPA class per table | Be sent to the browser as JSON |
-| DTO | `dto/` | Java records for JSON in/out | Hold logic or JPA annotations |
-| Exception | `exception/` | Custom exceptions + one `@RestControllerAdvice` returning `{ status, error, message, path }` | Swallow errors silently or leak stack traces |
-
-## Folder structure
-
-```
-donornexa/
-├── docker-compose.yml
-├── pom.xml
+<pre><code>donornexa/
+├── backend/
+│   ├── mvnw
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/org/donornexa/backend/
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── demo/
+│       │   ├── dto/
+│       │   ├── entity/
+│       │   ├── exception/
+│       │   ├── repository/
+│       │   ├── scheduling/
+│       │   ├── security/
+│       │   ├── service/
+│       │   ├── trigger/
+│       │   └── validation/
+│       └── resources/
+│           ├── application.yaml
+│           ├── db/migration/
+│           └── static/
 ├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── architecture.svg
-│   └── AI_USAGE.md
-└── src/
-    └── main/
-        ├── java/com/donornexa/
-        │   ├── config/
-        │   ├── controller/
-        │   ├── service/
-        │   ├── repository/
-        │   ├── entity/
-        │   ├── dto/
-        │   └── exception/
-        └── resources/
-            ├── application.yml
-            ├── db/migration/
-            └── static/
-                └── index.html
-```
+└── sql/donornexa.sql</code></pre>
 
-## Key flows
+## Request path
 
-### 1. Hospital creates a request
-1. `POST /api/requests`: Spring Security checks the session, CSRF token and `HOSPITAL` role.
-2. The controller validates the DTO and calls `RequestService.createRequest(...)`.
-3. In **one transaction**, the service checks the rule "max 3 open Critical per hospital" (409 if blocked), saves the `BloodRequest`, and writes an audit row for the new status.
-4. If any step fails, the whole transaction rolls back, so there's never a request without its audit row. Returns **201 Created**.
+A browser loads HTML, CSS, and JavaScript from <code>backend/src/main/resources/static/</code>. The JavaScript calls controllers under <code>/api/</code>. Controllers validate request DTOs and pass work to services. Services enforce eligibility, role, hospital verification, workflow, and transaction rules. Repositories access the database.
 
-### 2. Donor accepts a request
-1. `POST /api/requests/{id}/accept`: role `DONOR`.
-2. In a `@Transactional` service method, the request row is loaded with **`SELECT … FOR UPDATE`**, which locks it until the transaction ends.
-3. With the lock held, the service checks that units are still needed. If the request is already full, it returns **409**, so two donors accepting at the same time can never over-allocate.
-4. Otherwise it records the acceptance, updates the counts/status, writes the audit row, and only now reveals contact details (also audited).
+A verified hospital creates requests through <code>BloodRequestService</code>. <code>MatchingService</code> finds eligible donors and creates offers. <code>MatchResponseService</code> handles donor replies and protects request capacity. <code>ContactRevealService</code> records authorized contact access. <code>DonationCompletionService</code> records donations and updates hospital inventory. The H2 trigger <code>trg_donations_after_insert</code> advances the donor's last donation date in the same transaction.
 
-### 3. Expiry job (every 5 minutes)
-1. A `@Scheduled(fixedRate = 5 min)` method (scheduling is switched on in `config/`) calls `RequestService.expireOverdueRequests()`. It never touches a repository directly.
-2. In one transaction, the service finds open requests past their deadline, marks them `EXPIRED`, and writes an audit row for each status change.
+<code>RequestExpiryScheduler</code> starts the scheduled expiry sweep. It calls <code>RequestExpiryService</code>, which expires overdue requests and resolves pending offers. Both the schedule and service use the configured application clock.
 
-## Left out on purpose
+## Main packages
 
-No microservices, no Nginx, no message queues: one app, one database and one team of three make these unnecessary overhead. Spring Boot already serves static files, and `@Scheduled` covers the only background work.
+| Package | Responsibility |
+|---|---|
+| <code>config/</code> | Spring configuration, security, scheduling, clock, and logging setup. |
+| <code>controller/</code> | Web page routes and JSON API endpoints. |
+| <code>demo/</code> | Optional synthetic data seeder, active only with the <code>demo</code> profile. |
+| <code>dto/</code> | Request and response objects for API data. |
+| <code>entity/</code> | JPA objects that map to database tables. |
+| <code>exception/</code> | Application exceptions and HTTP error handling. |
+| <code>repository/</code> | Data access interfaces and focused SQL queries. |
+| <code>scheduling/</code> | Scheduled request expiry entry point. |
+| <code>security/</code> | User loading, session identity, account state, and access checks. |
+| <code>service/</code> | Business rules and transaction boundaries. |
+| <code>trigger/</code> | H2 Java trigger used after donation inserts. |
+| <code>validation/</code> | Input annotations and validators. |
+
+## Database and runtime configuration
+
+<code>backend/src/main/resources/application.yaml</code> sets the datasource to <code>jdbc:h2:file:./data/donornexa</code> and the server port to <code>9000</code>. The path is relative to the backend process working directory. Hibernate validates the schema. Flyway migrations <code>V1</code> through <code>V12</code> create and update it.
+
+Migration <code>V9</code> creates the <code>v_request_fulfilment</code> view. Migration <code>V8</code> creates the donation trigger <code>trg_donations_after_insert</code>, which calls <code>org.donornexa.backend.trigger.DonationCompletionTrigger</code>. The Java trigger class must be available when H2 runs the trigger, including when restoring <code>sql/donornexa.sql</code>.
+
+Hibernate, Jackson, and the application clock use <code>Asia/Karachi</code>. The app writes errors to <code>logs/error.log</code>. The app disables the local H2 console by default. The loopback-only <code>dev</code> profile enables the console for local development.
+
+## Build and run
+
+Run commands from <code>backend/</code>:
+
+<pre><code>./mvnw spring-boot:run
+./mvnw verify</code></pre>
+
+The test suite uses disposable in-memory H2 databases. It does not use the local database file.
+
+## Scope
+
+The project uses one backend application and one H2 database.
