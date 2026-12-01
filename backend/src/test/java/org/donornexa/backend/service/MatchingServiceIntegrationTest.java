@@ -3,6 +3,7 @@ package org.donornexa.backend.service;
 import org.donornexa.backend.entity.BloodGroup;
 import org.donornexa.backend.exception.BusinessRuleException;
 import org.donornexa.backend.repository.MatchingRepository;
+import org.donornexa.backend.support.ConcurrencyTestHarness;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +22,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -205,22 +203,13 @@ class MatchingServiceIntegrationTest {
             addDonor(201 + i, 1001 + i, "A+", "Lahore", null, true, true);
         }
         addRequest(REQUEST_ID, "A+", "NORMAL", "OPEN", NOW.plusSeconds(3600));
-        CountDownLatch start = new CountDownLatch(1);
-        try (var executor = Executors.newFixedThreadPool(2)) {
-            var first = executor.submit(() -> {
-                start.await();
-                return service.matchAndNotify(REQUEST_ID, HOSPITAL_USER_ID, "192.0.2.10");
-            });
-            var second = executor.submit(() -> {
-                start.await();
-                return service.matchAndNotify(REQUEST_ID, HOSPITAL_USER_ID, "192.0.2.11");
-            });
-            start.countDown();
+        var outcomes = ConcurrencyTestHarness.runConcurrently(
+                () -> service.matchAndNotify(REQUEST_ID, HOSPITAL_USER_ID, "192.0.2.10"),
+                () -> service.matchAndNotify(REQUEST_ID, HOSPITAL_USER_ID, "192.0.2.11"));
 
-            var firstResult = first.get(10, TimeUnit.SECONDS);
-            var secondResult = second.get(10, TimeUnit.SECONDS);
-            assertEquals(firstResult, secondResult);
-        }
+        assertTrue(outcomes.get(0).isSuccess(), () -> "first call failed: " + outcomes.get(0).error());
+        assertTrue(outcomes.get(1).isSuccess(), () -> "second call failed: " + outcomes.get(1).error());
+        assertEquals(outcomes.get(0).value(), outcomes.get(1).value());
         assertEquals(2, count("request_matches", "request_id", REQUEST_ID));
         assertEquals(2, count("notifications", "user_id", 1001)
                 + count("notifications", "user_id", 1002)
