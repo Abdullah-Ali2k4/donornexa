@@ -154,12 +154,14 @@ The CEP asks for one ZIP file with the complete source code, SQL dump, README, a
 | Project report | The CEP asks for problem analysis, use cases, ERD, schema, algorithm explanation, screenshots, test cases, security measures, and limitations. The report must also map each required concept to its file or class. The report is not in this repository yet. |
 | Individual contributions | The CEP assesses each student separately. Edit [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) to record the team's agreed contribution summary. |
 | AI-use declaration | [AI usage log](docs/AI_USAGE.md). The CEP says authors must declare generated code and understand it for the viva. |
-| Demo video | Placeholder below. Record a 3–5 minute walkthrough if the team chooses to include this recommended item. |
+| Demo video | Present at [docs/Demo.mp4](docs/Demo.mp4) (linked below). |
 | Final ZIP | Package the source, dump, README, report, and any included demo video for submission. |
 
 ## Demo video
 
-> **Video placeholder:** Add the team's 3–5 minute DonorNexa walkthrough here. The CEP marks the video optional but recommends it.
+A walkthrough demo of DonorNexa is included in the repository:
+
+- [Watch / Download DonorNexa Demo Video (MP4)](docs/Demo.mp4)
 
 ## Documentation
 
